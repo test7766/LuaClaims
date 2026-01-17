@@ -1,0 +1,72 @@
+
+        //кнопка зберeгти  (додати оновити видалити) для DataTable
+        public static async Task SaveToSqlAsync(DataTable CurrentDataMS, IOrderRepository _orderRepository, ObservableCollection<OrderModel> Orders)
+        {
+
+            if (CurrentDataMS == null) return;
+
+            var waitingWindow = new WaitingWindow();
+            waitingWindow.Show();
+
+
+            try
+            {
+
+                var deletedRows = CurrentDataMS.GetChanges(DataRowState.Deleted);
+                if (deletedRows != null)
+                {
+                    foreach (DataRow row in deletedRows.Rows)
+                    {
+                        // Получаем ID (используем DataRowVersion.Original для удаленных)
+                        int id = (int)row["Id", DataRowVersion.Original];
+                        var entity = await _orderRepository.GetByIdAsync(id);
+                        if (entity != null) _orderRepository.Delete(entity);
+                    }
+                }
+
+                // 2. Обрабатываем ИЗМЕНЕННЫЕ и НОВЫЕ строки
+                DataTable? modifiedRows = CurrentDataMS.GetChanges(DataRowState.Added | DataRowState.Modified);
+                if (modifiedRows != null)
+                {
+                    foreach (DataRow row in modifiedRows.Rows)
+                    {
+                        if (row.RowState == DataRowState.Added)
+                        {
+                            // Маппим данные из строки в сущность Order
+                            Order newOrder = Mapers.MapRowToEntity(row);
+                           
+                            await _orderRepository.AddAsync(newOrder);
+                        }
+                        else if (row.RowState == DataRowState.Modified)
+                        {
+                            int id = (int)row["Id"];
+                            var existingOrder = await _orderRepository.GetByIdAsync(id);
+                            if (existingOrder != null)
+                            {
+                                Mapers.UpdateEntityFromRow(existingOrder, row);
+                                _orderRepository.Update(existingOrder);
+                            }
+                        }
+                    }
+                }
+
+                // 3. Сохраняем всё одним махом через EF
+                await _orderRepository.SaveAsync();
+
+                // 4. Фиксируем изменения в DataTable, чтобы RowState снова стали Unchanged
+                CurrentDataMS.AcceptChanges();
+
+
+
+
+                MessageBox.Show("Дані успішно синхронізовані з MSSQL!", "Успіх", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Помилка збереження: {ex.Message}", "Помилка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                waitingWindow.Close();
+            }
+        }

@@ -1,0 +1,353 @@
+26.12.25
+
+add  LuaClaims.ClassHelper.RelayCommand.cs
+add LuaClaims.ViewModel MainViewModel.cs + подключение в MainWindow в конструкторе  this.DataContext = new MainViewModel();
+add style for button LuaClaims.Resources.Style.MainWindowStyle  Style: ButtonStyleSearchBq
+
+Пошук нових данних, кнопка "Знайти"
+
+1) возврат DataTable из MainViewModel в code behind MainWindow
+
+через OnPropertyChanged, данные остаються в MainViewModel как ХЕШ, витягивать в MainWindow через DataContext
+
+            if (this.DataContext is MainViewModel viewModel)
+            {
+
+                var getDATA = viewModel.TestBack;
+                DataTable data = viewModel.CurrentData;
+                if (data != null)
+                {
+              бла бла бла
+                }
+            }
+2) создание метода для подключение к BigQery
+	а) окно ожижания (готово)
+28.12.2025
+	b) получение данных, наполнение схеми и строк данных "DataTable"
+	с) обновлене BigQuery грида. Получение карту перевода из XAML ресурсов. Получение словарья заголовков из ресурсов Ищем красивое имя.
+	Если его нет в ресурсах, берем ColumnName из БД
+	Форматирование даты. в MainWindowHelper добавлен метод мапинга для грида BQ GetResourceHeaders
+	d)для грида BQ доступ к данным через свойство CurrentData OnPropertyChanged в MainViewModel
+
+        <DataGrid x:Name="dataGridBigQuery"
+                  ItemsSource="{Binding CurrentData}"
+		......
+
+3) Изменение процедури ua-prod-data-usecases.Loreal.OrderShipmentHistoryFinalJournalWPF на ua-prod-data-usecases.Loreal.OrderShipmentHistoryFinalJournalWPF9. Заменены все название колонок согласоно модели для приложения.
+измененено поле Мiсяць_вiдвантаження
+
+FORMAT_DATE('%m',SAFE.DATE(
+   HL_GEI_SORTI.GSSCRE  * 100
+    + HL_GEI_SORTI.GSACRE,
+    HL_GEI_SORTI.GSMCRE ,
+    HL_GEI_SORTI.GSJCRE)
+) ShippingMonth,
+
+4) Для MainWindow datagrig исправлены форматирования дат.
+	а) в  DataGridResources.xaml для дат изменены  DataGridTextColumn на DataGridTemplateColumn (дает возможность выбора даты из ячейки)
+
+
+
+
+
+28.12.2025 19:39
+проверить и переписать(продолжить) с DataGridTextColumn на DataGridTemplateColumn 		OK
+откриты вопрос - ДАТА та ЧАС сборки( обьеденение)							!!!!!!
+
+кнопка сохранения в mssql базу
+
+исправить ячейки грида BQ выбор дат(отсуствет возможность)
+
+
+30.12.2025
+
+1) смена полей процедури ua-prod-data-usecases.Loreal.OrderShipmentHistoryFinalJournalWPF
+для дати та час сборки, обэдинение в одно поле
+
+STRING_AGG(DISTINCT
+    -- Объединяем дату и время в одну строку для каждой записи
+    CONCAT(
+        LPAD(CAST(HL_PRELEVEMENT.PVJVPR AS STRING), 2, '0'), '.',
+        LPAD(CAST(HL_PRELEVEMENT.PVMVPR AS STRING), 2, '0'), '.',
+        CAST(HL_PRELEVEMENT.PVSVPR * 100 + HL_PRELEVEMENT.PVAVPR AS STRING),
+        ' ', -- Пробел между датой и временем
+        SUBSTR(LPAD(CAST(HL_PRELEVEMENT.PVHVPR AS STRING), 6, '0'), 1, 2), ':',
+        SUBSTR(LPAD(CAST(HL_PRELEVEMENT.PVHVPR AS STRING), 6, '0'), 3, 2), ':',
+        SUBSTR(LPAD(CAST(HL_PRELEVEMENT.PVHVPR AS STRING), 6, '0'), 5, 2)
+    ),
+    ', ' -- Разделитель между разными парами Дата-Время
+    ORDER BY
+    CONCAT(
+        LPAD(CAST(HL_PRELEVEMENT.PVJVPR AS STRING), 2, '0'), '.',
+        LPAD(CAST(HL_PRELEVEMENT.PVMVPR AS STRING), 2, '0'), '.',
+        CAST(HL_PRELEVEMENT.PVSVPR * 100 + HL_PRELEVEMENT.PVAVPR AS STRING),
+        ' ',
+        SUBSTR(LPAD(CAST(HL_PRELEVEMENT.PVHVPR AS STRING), 6, '0'), 1, 2), ':',
+        SUBSTR(LPAD(CAST(HL_PRELEVEMENT.PVHVPR AS STRING), 6, '0'), 3, 2), ':',
+        SUBSTR(LPAD(CAST(HL_PRELEVEMENT.PVHVPR AS STRING), 6, '0'), 5, 2)
+    ) DESC
+) AS AcemblyDateTime, --дата та час сборки
+
+2)  коректировака кода для OrderModel,DataGridResource,Order ConfigureDataGridColumns.Mapper
+3) миграция БД MSSQL (правка полей)
+
+4)автоперенос текст BQ-Грид +
+5) удаление строк с главного грида +
+6) сохранение обновление удаление главного грида +
+7) получение данных с БКЮ и сохранение в mssql +
+8) сохранение кОмандами, очистка кОмандами +
+Кнопка сохранения становится активной в случае изменения, добавления, удаления,  новой записи или строки, а также копирования данних.
+флаги: DataRowState.Added | DataRowState.Modified | DataRowState.Deleted
+															31.12.25
+9) копи - паст - Копирования клавишами ctrl+c ctrl+v. Ячейка, ряд ячеек,колонка, диапазон. Преобразования типов таких как дата и числовое.
+	С ячейки дата в ячейку дата, строка скопирует корректно. В ячейку число(int, double) - пусто.
+	С ячейки строки или число в ячейку дата - пусто!!!!
+	C ячейки int,double - в ячейку datetime - пусто, в string - корректно
+10) ненайденные данные из BQ и все колонки пропишется строка с названием закала и артикула +
+11) выбор дат с календаря для BQ. Создан дубль отдельного ресурса грида
+
+													01.01.26 - 02.01.26
+12)формули для главного грида:
+
+	а)метод UpdateKpiStatus() якщо Крайнiй_термiн_вiдправки_рiшення_LUA_2_3_роб_днi(_decisionDeadlineLua) >= Дата_рiшення_вiдправлено_LUA (_decisionSentLuaDate)
+	то KPI_виконано_да_нi(_isKpiDone) = ТАК, якщо навпаки то = НІ, якщо порожнє одне або всі то = порожнє
+
+	в)якщо є Дата_вiдвантаження то значення Мiсяць_вiдвантаження = місяць. До того ж в mssql теж працює це правило
+
+--Кiл_ть_в_рекламацiї_шт та PCB - смена типа string на double.
+--Коробiв_в_рекламацiї_повних (FullBoxesInClaim), Штук_по_за_короба(PcsOutsideBox) - смена типа string на int.
+Изменения : Order, Mapers.MapRowToEntity,OrderModel
+
+	c) Поссчет коробов: метод  UpdateBoxesCalculation();
+		--Если количество не введено или равно 0, сбрасываем результаты
+		--Если PCB не задан, все количество считается "вне коробок"
+		--Основной расчет:
+		например1  коробов(_pcb) = 12 Кiл_ть_в_рекламацiї_шт(_qtyInClaimPcs) = 24 то
+		Коробiв_в_рекламацiї_повних(FullBoxesInClaim) = 2
+		Штук_по_за_короба(PcsOutsideBox)=0 empty
+		например2  коробов(_pcb) = 12 Кiл_ть_в_рекламацiї_шт(_qtyInClaimPcs) = 26 то
+		Коробiв_в_рекламацiї_повних(FullBoxesInClaim) = 2
+		Штук_по_за_короба(PcsOutsideBox)=2
+Поля "Коробiв в рекламацiї повних" и	"Штук по за короба" - только чтение
+
+-  Логика КОПИПАСТА  через ObservableCollection (большая проблемма) КРИТИЧНО!!!!!
+13)	Логика КОПИПАСТА  через ObservableCollection переписана свернута в метод HandleDataGridPaste и винесена в MainWindowHelper
+-доточить свойства модификации  в OrderModel и продолжить формули  ОК
+14)
+переход с dataTable на ObservableCollection из-за обновляемых данных для формул.
+Под него изменена логика копирования вставки, а также логика сохранения в БД в случае изменения, добавления и модификации.
+В случае добавлен была внеднена кнопка строки на главном меню, для которого прибинден Command="{Binding AddOrderCommand}
+--изменить способ сохранения и удаления в методе MssqlClass.SaveToSqlAsync   через ObservableCollectio
+15) Реализований способ сохранения и удаления в методе MssqlClass.SaveToSqlAsync   через ObservableCollectio
+добавлены новые методы UpdateRange и DeleteRange в репозиторий и из реализация. Так же добавлен Вспомогательный метод DetachLocal  в Repository для поиска и отсоединения конфликтующих сущностей
+16) логика получение данных с BQ в коллекцию ObservableCollection (реализовано в DataTable CurrentDataBQ)
+17) логика сохранения с BQ в MSSQL в тип ObservableCollection
+18) логикf удаления: виделеная ячейка это - удаление любого значения внутри ячейки(кроме ID) , виделення строка или несколько это  - удаление самой строки
+19) контестное меню для вставок
+														04.01.26
+20) добавлено поле "UpdateRecordDate" дата обновления данных. Для отображения последних данных в общем списке.
+При добавлении новых  данных будет записывать поле "UpdateRecordDate" сегодняшним днем. При загрузке данных отбор за последние 30 дней.
+полиморфный метод SaveChangesAsync в AppDbContext
+														05.01.26
+21) добавлен  индекс для колонки "UpdateRecordDate"
+пропадают строки после обновления главного грида - пропущен маппинг поля  "UpdateRecordDate" при получениии и обновлении + добавлен в ресурс скритую колонку в конце
+20) Шаблоны колонок
+Меню фильтр колонок:
+	--добавление/отбавление, двойной клик/стрелочка + команд для кнопки "Зберегти шаблон"
+	-- кнопка + - добавление названия шаблона - запись сразу в БД сохранение и отображение(пометка как SelectedTemplate),
+	-- кнопка редактирование - изменение названия шаблона
+	--кнопка удалить - удаление всего шаблона
+	--кнопка зберегти активно когда присутствует называние шаблони и минимум 1 колонка добавленна!!!!
+В главном меню MainWindow паралельно после каждого действи с колонками обновляется список
+логика: ViewModel сообщает о выборе шаблона. для MainWindow перед загрузкой подписка собития на метод  viewModel.RequestApplyTemplate += OnApplyTemplate;
+в методе OnApplyTemplate мапинг и преобразование
+  в MainViewModel
+  public event Action<List<string>> RequestApplyTemplate;
+
+       private void ApplyTemplate(ColumnTemplate template)
+     {
+         if (template != null)
+         {
+             RequestApplyTemplate?.Invoke(template.Columns);
+         }
+     }
+
+
+
+
+--выбор колонок и задейсвование выпадающее
+--сброс колонок по умолчанию кнопка
+
+Изоляция потоков: Благодаря IsBusy в методе ExecuteSaveTemplate, даже если пользователь нажмет кнопку 10 раз, реально выполнится только один процесс сохранения.
+														06.01.26
+21)длбавление формули для поля "Мiсто_отримувача" и Крайнiй_термiн_вiдправки_рiшення_LUA_2_3_роб_днi
+Проверка города: Если город — Киев, Борисполь или Бровары, дата остается прежней.
+Проверка дня недели: WEEKDAY(date; 11)=5 в Excel означает Пятницу.
+Логика прибавления дней: Если отгрузка в пятницу — прибавляем 3 дня (до понедельника), в остальные дни — прибавляем 1 день.
+22)порядок отображения шаблонов колонок в главном меню. В соотвии с настройкой шаблона. (остановленно) в шаблоне одна в гриде другая, в связи с копипастом.
+
+	--------------------------------------07.01.26-------------------------------------------------------------------
+
+23)Лайв поиск
+добавлена обертка    public ICollectionView OrdersView { get; set; }
+в конструкторе MainViewModel он оборачивается  OrdersView = CollectionViewSource.GetDefaultView(OrdersMS);
+CollectionViewSource.GetDefaultView(OrdersMS) позволяет  получить доступ к этому объекту напрямую.
+Использование ICollectionView поверх ObservableCollection — это стандарт индустрии для реализации фильтрации,
+сортировки и группировки в памяти без изменения исходных данных.
+------------------> элемент в OrdersMS, он автоматически появится в OrdersView. благодаря этому методу "GetDefaultView"<-------------------
+
+
+после ввода символа в методе "txtSearch_TextChanged" идет передача видимых колонок "vm.CurrentVisibleColumns"
+затем запускается фильтрация        vm.FilterData(txtSearch.Text);
+которое в цикле через ревлексию ищет совпадения
+
+24)комбінована фільтрація по всіх параметрах
+Фильтрация с кеша,  кеширование происходит на уровне   класса Mssql метод  LoadDataAsync
+viewModel._allLoadedFilterOrders = viewModel.OrdersMS.ToList();
+сам кеш лежит в MainViewModel коллекция    public List<OrderModel> _allLoadedFilterOrders = new List<OrderModel>();
+с него идет Linq виборка в MainViewModel в методе ApplyComplexFilter
+
+Принцип роботи фильтру:
+Останні записи, початок та кінець "Дата відвантаження" "Дата отримання рекламацiї"
+Тип рекламацiї - при написканні "всі" - інші елементи помічаються як не відмічені, при повторному натисканні - відмічені
+Пошук відбувається по назві словосполученню, наприклад: якщо відмічено брак - знайде всі відповідності брак, брак_лаб, Брак, БрАк,БРАК
+кнопка Ок - задіяти, кнопка Reset - скинути всі фільтри окрім колонок (завантаження данних з кешу)
+Завантажити все - теж скидає всі фільтри та завантажує данні з MSSQL та оновлюэ кеш свыжими даними
+
+25) защита от дурака - защита от многократного скликивания перед получением данных с BQ
+Добавлено свойство IsSearching для MainViewModel которое отслеживает поведения пользователя
+
+в методах CanExecuteParamBqFind и ExecuteParamBqFind
+Блокируем кнопку	   IsSearching = true;
+Разблокируем кнопку		IsSearching = false;
+Во вкладке "Пошук нових данних" когда пользователь нажмет на кнопку "Знайти"  - кнопка "Знайти" та Зберегти в журнал" - заблокируются
+
+26) Експорт в Excel
+
+
+
+27) Отправка почти
+начало для отккрытия окна
+подписка и отписка собития            
+			_sendingMailVM.SendingMailVMTemChanged += handler;
+            _sendingMailWindow.Owner = this;
+            _sendingMailWindow.ShowDialog();
+            _sendingMailVM.SendingMailVMTemChanged -= handler;
+тот код нужен для решения двух проблем: дублирования действий и утечки памяти.
+-----------------------------------------------------------------------------------------------------------------------------Описание:-------------начало------------------------------------------
+
+
+1. Проблема «Эффекта эха» (Множественные вызовы)
+Каждый раз, когда ты нажимаешь кнопку и заходишь в этот метод, ты создаешь новую «связь» (подписку) между MainViewModel и SendingMailVM.
+
+Первое открытие: Ты подписался. Если в окне что-то изменится, LoadTemplatesAsync вызовется 1 раз.
+
+Второе открытие: Ты создал еще одну подписку. Теперь, когда сработает событие, программа вызовет LoadTemplatesAsync 2 раза подряд.
+
+Десятое открытие: Одно изменение в окне почты вызовет 10 одновременных запросов к базе данных.
+
+Это происходит потому, что старая подписка не исчезает сама по себе — она остается «висеть» в памяти, связывая твое главное окно с уже закрытым окном почты.
+
+2. Проблема утечки памяти (Memory Leak)
+События (event) — это «сильные ссылки». Пока MainViewModel подписана на SendingMailVM, сборщик мусора (Garbage Collector) считает, что окно SendingMailWindow всё еще нужно пользователю, даже если ты его закрыл крестиком.
+
+Без отписки: Закрытые окна не удаляются из оперативной памяти. Если пользователь активно работает с почтой весь день, программа будет потреблять всё больше и больше мегабайт, потому что «хранит» все когда-либо открытые окна.
+
+С отпиской (-= handler): Как только ты закрываешь окно, ты «разрезаешь» связь. Сборщик мусора видит, что окно больше ни к чему не привязано, и полностью удаляет его из памяти.
+
+Как работает этот механизм по шагам:
+vm.SendingMailVMTemChanged += handler; — Мы создаем «телефонную линию» между окнами.
+
+window.ShowDialog(); — Программа останавливается на этой строке. Она ждет, пока ты закроешь окно. Пока окно открыто, подписка работает, и если ты нажмешь «Сохранить» в окне почты, главный экран обновится.
+
+Пользователь закрыл окно.
+
+vm.SendingMailVMTemChanged -= handler; — Теперь программа идет дальше и первым делом «обрывает линию».
+
+Можно ли без этого?
+Если твое приложение маленькое и окно открывается 1-2 раза за сессию — ты не заметишь разницы. Но в профессиональной разработке на WPF это обязательный стандарт (Best Practice), чтобы приложение работало стабильно и не тормозило через час работы.
+
+
+-----------------------------------------------------------------------------------------------------------------------------Описание:-------------конец------------------------------------------
+28) подписка и отписка собития  для  окна шаблонов колонок
+29)генерация datagrid в body письма чнер кнопку.
+30)прикрепленные файли содержатся в ObservableCollection коллекции
+
+        private ObservableCollection<string> _attachedFiles = new ObservableCollection<string>();
+        public ObservableCollection<string> AttachedFiles
+        {
+            get => _attachedFiles;
+            set { _attachedFiles = value; OnPropertyChanged(); }
+        }
+		
+отдельный клас для конфертации PathToFileNameConverter. 
+Класс PathToFileNameConverter — это «переводчик» между тем, как данные хранятся в памяти компьютера (логика), и тем, как они должны выглядеть на экране (дизайн).
+Если вывести этот текст в ListBox напрямую, он займет всю ширину окна, будет трудночитаемым и загроможденным. Конвертер «обрезает» всё лишнее и оставляет только: January_2024_Final_Report.pdf
+в итоге, он просто отображает только названия файла.
+
+полкючается во View
+    <Window.Resources>
+        <conv:PathToFileNameConverter x:Key="PathToFileNameConverter"/>
+    </Window.Resources>
+отображение  в таком виде 
+
+            <ListBox x:Name="lstAttachments" MinHeight="80" 
+                     ItemsSource="{Binding AttachedFiles, UpdateSourceTrigger=PropertyChanged}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📎 " VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding ., Converter={StaticResource PathToFileNameConverter}}" 
+                           VerticalAlignment="Center"
+                           FontWeight="Medium"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+
+31) Подписи
+При открытии окна отправки письма, оно сразу лезет в базу и вытягивает все доступные названия подписей.
+Пользователь выбирает подпись из списка по имени.
+В текстовое поле (или переменную MailBody) автоматически дописывается текст подписи и вставляется тег изображения.
+
+
+32)  механизм, чтобы при смене подписи в выпадающем списке старая подпись удалялась, а новая подставлялась
+
+33) Если пользователь прикрепит файлы общим весом более 20-25 МБ, Gmail API выдаст ошибку. Добавлено простую проверку размера перед отправкой:
+
+
+
+34) подписи 
+Картинка: Передача через LinkedResources + cid — это индустриальный стандарт. Она не заблокируется спам-фильтрами как "подозрительный base64 код".
+оформнение
+отображение прикрепленных
+подписи - возможность редактирования
+список емайлов - возможность редактирования
+
+35)Редагування списків надсилання
+
+36)конфликт потоков. ServiceLifetime.Transient, чтобы каждое окно получало свой собственный "чистый" экземпляр базы:
+защита репозитирия
+private static readonly SemaphoreSlim _dbSemaphore = new SemaphoreSlim(1, 1);
+
+public async Task<IEnumerable<T>> GetAllAsync()
+{
+    await _dbSemaphore.WaitAsync();
+    try {
+        return await _dbSet.AsNoTracking().ToListAsync();
+    }
+    finally {
+        _dbSemaphore.Release();
+    }
+}
+
+
+ 
+
+
+
+
+
+
+

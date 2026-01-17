@@ -1,0 +1,11 @@
+-----стандартная миграция -------------
+Add-Migration Migration1 
+
+Update-Database
+
+
+
+-----миграция+обновление конкретногь проекту-------------
+Add-Migration AddCategoryToClaim -Project LuaClaim_DataAccess -StartupProject LuaClaim
+
+Update-Database -Project LuaClaim_DataAccess -StartupProject LuaClaim

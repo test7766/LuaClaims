@@ -1,0 +1,89 @@
+<Style x:Key="SpecialComboboxMS" TargetType="DataGridCell">
+    <Setter Property="Padding" Value="4,2"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="ContextMenu">
+        <Setter.Value>
+
+            <ContextMenu Background="Transparent" BorderThickness="0" HasDropShadow="False">
+                <Border Background="White" 
+                        BorderBrush="#FF0078D7" 
+                        BorderThickness="1.2"
+                        CornerRadius="15" 
+                        Padding="10">
+
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="25" 
+                          ShadowDepth="0" 
+                          Color="#FF0078D7" 
+                          Opacity="0.45" 
+                          RenderingBias="Quality"/>
+                    </Border.Effect>
+
+                    <StackPanel>
+                        <StackPanel.Resources>
+                            <Style TargetType="Label">
+                                <Setter Property="Foreground" Value="#FF333333"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Margin" Value="0,5,0,2"/>
+                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                            </Style>
+
+                            <Style TargetType="ComboBox">
+                                <Setter Property="Margin" Value="5,2,5,10"/>
+                                <Setter Property="Height" Value="28"/>
+                            </Style>
+                        </StackPanel.Resources>
+
+                        <Label Content="-- Обгрунтування вiдповiдi на рекламацiю --"/>
+                        <ComboBox Width="320">
+                            <ComboBoxItem Content="фото не інформативні(немає фото короба,артикул, палети,місце розрашування)"/>
+                            <ComboBoxItem Content="фото пошкодження відсутнє"/>
+                            <ComboBoxItem Content="відбір з пошкодженням"/>
+                            <ComboBoxItem Content="відбір/відвантаження - без пошкодження"/>
+                            <ComboBoxItem Content="замовлення зіброно згідно системи, сток без розбіжностей"/>
+                            <ComboBoxItem Content="пересорт"/>
+                            <ComboBoxItem Content="нестача га місці відбора"/>
+                            <ComboBoxItem Content="пересорт між клієнтами"/>
+                            <ComboBoxItem Content="помилка при відборі пікера"/>
+                            <ComboBoxItem Content="товар лейбувався браку не виявлено, відбір коробами"/>
+                            <ComboBoxItem Content="помилка при завантаженні в авто"/>
+                            <ComboBoxItem Content="надлишок на місці відбора"/>
+                            <ComboBoxItem Content="не вірно списане замовлення"/>
+                            <ComboBoxItem Content="системна помилка"/>
+                            <ComboBoxItem Content="заводське недовкладання"/>
+                            <ComboBoxItem Content="заводський брак"/>
+                            <ComboBoxItem Content="передамо стікера"/>
+                            <ComboBoxItem Content="повернення товара"/>
+                            <ComboBoxItem Content="відвантаження палетами"/>
+                            <ComboBoxItem Content="на стоці товар відсутній, відвантаженно в повному обсязі"/>
+                            <ComboBoxItem Content="локальна поставка, відвантаження коробами"/>
+                            <ComboBoxItem Content="реклама не потребує шк"/>
+                            <ComboBoxItem Content="неякісне пакування"/>
+                        </ComboBox>
+
+                        <Separator Background="#FFE0E0E0" Margin="0,5"/>
+
+                        <Label Content="-- Вiдповiдальнiсть --"/>
+                        <ComboBox Width="220">
+                            <ComboBoxItem Content="ФМ-копакінг"/>
+                            <ComboBoxItem Content="Завод постачальник"/>
+                            <ComboBoxItem Content="Транспорт ФМ"/>
+                            <ComboBoxItem Content="Лореаль"/>
+                            <ComboBoxItem Content="Транспорт Логістик Плюс"/>
+                        </ComboBox>
+
+                        <Separator Background="#FFE0E0E0" Margin="0,5"/>
+
+                        <Label Content="-- Рiшення_FM --"/>
+                        <ComboBox Width="180">
+                            <ComboBoxItem Content="Підтвердженно"/>
+                            <ComboBoxItem Content="Не пілтвердженно"/>
+                            <ComboBoxItem Content="В процессі обробки"/>
+                        </ComboBox>
+                    </StackPanel>
+                </Border>
+            </ContextMenu>
+
+        </Setter.Value>
+    </Setter>
+</Style>

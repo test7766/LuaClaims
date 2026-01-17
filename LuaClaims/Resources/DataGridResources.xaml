@@ -1,0 +1,395 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:System.Windows.Controls;assembly=PresentationFramework"
+                    xmlns:scg="clr-namespace:System.Collections.Generic;assembly=mscorlib">
+
+
+    <x:Array x:Key="mssqlGrig" Type="{x:Type controls:DataGridColumn}">
+
+        <DataGridTextColumn Header="id" Binding="{Binding ID}" HeaderStyle="{StaticResource FluentDataGridHeader}"  IsReadOnly="True"/>
+
+
+
+        <DataGridTextColumn Header="Номер замовлення" Binding="{Binding OrderNumber, UpdateSourceTrigger=PropertyChanged}" 
+                          HeaderStyle="{StaticResource HighlightHeaderStyleYellow}"  />
+        
+        <DataGridTextColumn Header="Артикул" Binding="{Binding Article, UpdateSourceTrigger=PropertyChanged}" 
+                          HeaderStyle="{StaticResource HighlightHeaderStyleYellow}" />
+
+
+      
+        <DataGridTemplateColumn Header="Дата отримання рекламацiї" 
+                        HeaderStyle="{StaticResource HighlightHeaderStyleYellow}" 
+                        SortMemberPath="ClaimReceivedDate"
+                        ClipboardContentBinding="{Binding ClaimReceivedDate, StringFormat='dd.MM.yyyy'}">
+            <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding ClaimReceivedDate, StringFormat='dd.MM.yyyy'}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                    <DatePicker SelectedDate="{Binding ClaimReceivedDate, UpdateSourceTrigger=PropertyChanged}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+
+        <!--<DataGridTextColumn Header="Дата отримання замовлення клiєнтом розрахунок" 
+                       Binding="{Binding ClientReceivedOrderDateCalc,StringFormat='dd.MM.yyyy',UpdateSourceTrigger=PropertyChanged }" 
+                       HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}" Width="88"/>-->
+        <DataGridTemplateColumn Header="Дата отримання замовлення клiєнтом розрахунок" 
+                 HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"
+                 SortMemberPath="ClientReceivedOrderDateCalc"
+                 ClipboardContentBinding="{Binding ClientReceivedOrderDateCalc, StringFormat='dd.MM.yyyy'}" IsReadOnly="True">
+            <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding ClientReceivedOrderDateCalc, StringFormat='dd.MM.yyyy'}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                    <DatePicker SelectedDate="{Binding ClientReceivedOrderDateCalc, UpdateSourceTrigger=PropertyChanged}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+
+        <!--<DataGridTextColumn Header="Дата рiшення вiдправлено LUA" 
+                  Binding="{Binding DecisionSentLuaDate,StringFormat='dd.MM.yyyy', UpdateSourceTrigger=PropertyChanged}" 
+                  HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}" Width="92" />-->
+        <DataGridTemplateColumn Header="Дата рiшення вiдправлено LUA" 
+               HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"
+               SortMemberPath="DecisionSentLuaDate"
+               ClipboardContentBinding="{Binding DecisionSentLuaDate, StringFormat='dd.MM.yyyy'}">
+            <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding DecisionSentLuaDate, StringFormat='dd.MM.yyyy'}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                    <DatePicker SelectedDate="{Binding DecisionSentLuaDate, UpdateSourceTrigger=PropertyChanged}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+
+        <!--<DataGridTextColumn Header="Дата запиту додаткової iнформацiї" Binding="{Binding AdditionalInfoRequestDate, StringFormat='dd.MM.yyyy',  UpdateSourceTrigger=PropertyChanged}"  
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>-->
+        <DataGridTemplateColumn Header="Дата запиту додаткової iнформацiї" 
+               HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"
+               SortMemberPath="AdditionalInfoRequestDate"
+               ClipboardContentBinding="{Binding AdditionalInfoRequestDate, StringFormat='dd.MM.yyyy'}">
+            <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding AdditionalInfoRequestDate, StringFormat='dd.MM.yyyy'}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                    <DatePicker SelectedDate="{Binding AdditionalInfoRequestDate, UpdateSourceTrigger=PropertyChanged}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+
+
+        <DataGridTextColumn Header="Термiн подання рекламацiї днi" Binding="{Binding ClaimSubmissionTermDays, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"
+                    ClipboardContentBinding="{Binding ClaimSubmissionTermDays, StringFormat='dd.MM.yyyy'}"/>
+        
+        <!--<DataGridTextColumn Header="Крайнiй термiн вiдправки рiшення LUA 2-3 роб. днi" 
+                    Binding="{Binding DecisionDeadlineLua, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"  Width="111" />-->
+        <DataGridTemplateColumn Header="Крайнiй термiн вiдправки рiшення LUA 2-3 роб. днi"
+                                HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"
+                                SortMemberPath="DecisionDeadlineLua" Width="111" 
+                                ClipboardContentBinding="{Binding DecisionDeadlineLua, StringFormat='dd.MM.yyyy'}">
+            <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding DecisionDeadlineLua, StringFormat='dd.MM.yyyy'}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                    <DatePicker SelectedDate="{Binding DecisionDeadlineLua, UpdateSourceTrigger=PropertyChanged}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+
+
+        <DataGridTextColumn Header="KPI виконано да/нi"
+                Binding="{Binding IsKpiDone, UpdateSourceTrigger=PropertyChanged}" 
+                HeaderStyle="{StaticResource HighlightHeaderStyle94DCE3}"
+                IsReadOnly="True"/>
+        
+        <DataGridTextColumn Header="Номер акту" Binding="{Binding ActNumber, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleYellow}" />
+
+
+        <!--<DataGridTextColumn Header="Дата акту" Binding="{Binding ActDate, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleYellow}"/>-->
+
+        <DataGridTemplateColumn Header="Дата акту" 
+            HeaderStyle="{StaticResource HighlightHeaderStyleYellow}"
+            SortMemberPath="ActDate"  ClipboardContentBinding="{Binding ActDate, StringFormat='dd.MM.yyyy'}" >
+            <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding ActDate, StringFormat='dd.MM.yyyy'}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                    <DatePicker SelectedDate="{Binding ActDate, UpdateSourceTrigger=PropertyChanged}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+
+        <!--<DataGridTextColumn Header="Дата вiдвантаження" Binding="{Binding ShippingDate,UpdateSourceTrigger=PropertyChanged }" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>-->
+        <DataGridTemplateColumn Header="Дата вiдвантаження" 
+            HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"
+            SortMemberPath="ShippingDate" ClipboardContentBinding="{Binding ShippingDate, StringFormat='dd.MM.yyyy'}"  >
+            <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding ShippingDate, StringFormat='dd.MM.yyyy'}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                    <DatePicker SelectedDate="{Binding ShippingDate, UpdateSourceTrigger=PropertyChanged}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTextColumn Header="Клiєнт назва" Binding="{Binding  ClientName}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Мiсто отримувача" Binding="{Binding RecipientCity, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleYellow}"/>
+        <DataGridTextColumn Header="Штрих-код товару" Binding="{Binding ProductBarcode, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}" />
+        <DataGridTextColumn Header="Тип товару" Binding="{Binding ProductType, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleYellow}"/>
+        <DataGridTextColumn Header="ЛОТ" Binding="{Binding Lot, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Кiл-ть в док. Лореаль" Binding="{Binding QtyInLorealDoc, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Кiл-ть вiдвантажено Рефлекс" Binding="{Binding QtyShippedReflex, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Кiл-ть в рекламацiї шт." Binding="{Binding QtyInClaimPcs, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleFFD9CF}"/>
+        <DataGridTextColumn Header="Тип рекламацiї" Binding="{Binding ClaimType, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleYellow}"/>
+        <DataGridTextColumn Header="PCB" Binding="{Binding Pcb, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleFFD9CF}"/>
+        <DataGridTextColumn Header="Мiнiмум вiдвантажень" Binding="{Binding MinShipments, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Коробiв в рекламацiї повних" Binding="{Binding FullBoxesInClaim, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleFFD9CF}" IsReadOnly="True"/>
+        <DataGridTextColumn Header="Штук по за короба" Binding="{Binding PcsOutsideBox, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleFFD9CF}" IsReadOnly="True"/>
+        <DataGridTextColumn Header="Лейбування да/нi" Binding="{Binding IsLabeling, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Блист. да/нi" Binding="{Binding IsBlist, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Дiвізiон" Binding="{Binding Division, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Група продукцiї" Binding="{Binding ProductGroup, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Коментарi" Binding="{Binding  Comments, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Наявнiсть фото по браку" Binding="{Binding HasDefectPhotos, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Рiшення FM" Binding="{Binding FMdecision, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Пiдтверджена кiлькiсть" Binding="{Binding ConfirmedQuantity, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Вiдповiдальнiсть" Binding="{Binding Responsibility, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Обгрунтування вiдповiдi на рекламацiю" Binding="{Binding ClaimResponseJustification, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        
+        <!--<DataGridTextColumn Header="Дата проводки для пiдтверджених надлишкiв нестач." Binding="{Binding PostingDateSurplusShortage, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>-->
+        <DataGridTemplateColumn Header="Дата проводки для пiдтверджених надлишкiв нестач." 
+            HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"
+            SortMemberPath="PostingDateSurplusShortage" ClipboardContentBinding="{Binding PostingDateSurplusShortage, StringFormat='dd.MM.yyyy'}">
+            <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding PostingDateSurplusShortage, StringFormat='dd.MM.yyyy'}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                    <DatePicker SelectedDate="{Binding PostingDateSurplusShortage, UpdateSourceTrigger=PropertyChanged}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="Повернення або списання для надлишкiв нестач." Binding="{Binding ReturnOrWriteOff, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        
+        <!--<DataGridTextColumn Header="Дата отримання повернення надлишкiв" Binding="{Binding SurplusReturnReceivedDate, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>-->
+        <DataGridTemplateColumn Header="Дата отримання повернення надлишкiв" 
+            HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"
+            SortMemberPath="SurplusReturnReceivedDate" ClipboardContentBinding="{Binding SurplusReturnReceivedDate, StringFormat='dd.MM.yyyy'}">
+            <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding SurplusReturnReceivedDate, StringFormat='dd.MM.yyyy'}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                    <DatePicker SelectedDate="{Binding SurplusReturnReceivedDate, UpdateSourceTrigger=PropertyChanged}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTextColumn Header="Кiл-ть надлишкiв прийнято" Binding="{Binding QtySurplusAccepted, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Тип проблеми" Binding="{Binding ProblemType, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Вiдео" Binding="{Binding Video, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Результат аналiзу" Binding="{Binding AnalysisResult, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Винний" Binding="{Binding GuiltyParty, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="A13" Binding="{Binding A13, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="A62" Binding="{Binding A62, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Номер мисiї" Binding="{Binding MissionNumber, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Як збирався" Binding="{Binding CollectionMethod, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Номер Балеа" Binding="{Binding BaleaNumber, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Miсце вiдбору" Binding="{Binding PickingLocation, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Логiн збиральника" Binding="{Binding PickerLogin, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        
+        
+        <!--<DataGridTextColumn Header="Дата зборки" Binding="{Binding CollectionDate, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>-->
+        
+        <!--<DataGridTemplateColumn Header="Дата зборки" 
+            HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"
+            SortMemberPath="CollectionDate" >
+            <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding CollectionDate, StringFormat='dd.MM.yyyy'}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                    <DatePicker SelectedDate="{Binding CollectionDate, UpdateSourceTrigger=PropertyChanged}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>-->
+
+        <!--<DataGridTextColumn Header="Час зборки" Binding="{Binding CollectionTime, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>-->
+
+        <DataGridTextColumn Header="Дата-час зборки" Binding="{Binding AcemblyDateTime, UpdateSourceTrigger=PropertyChanged}" 
+                HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}" />
+
+
+
+        <DataGridTextColumn Header="Тарирование" Binding="{Binding Taring, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Barcode Override" Binding="{Binding BarcodeOverride, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Antitraffic override" Binding="{Binding AntitrafficOverride, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Вага" Binding="{Binding Weight, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        
+        <!--<DataGridTextColumn Header="Дата перевiрки замовлення" Binding="{Binding OrderCheckDate, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}" ClipboardContentBinding="{Binding OrderCheckDate, StringFormat='dd.MM.yyyy'}"/>-->
+
+        <DataGridTemplateColumn Header="Дата перевiрки замовлення" 
+            HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"
+            SortMemberPath="OrderCheckDate" ClipboardContentBinding="{Binding OrderCheckDate, StringFormat='dd.MM.yyyy'}">
+            <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding OrderCheckDate, StringFormat='dd.MM.yyyy'}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                    <DatePicker SelectedDate="{Binding OrderCheckDate, UpdateSourceTrigger=PropertyChanged}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+
+
+
+
+
+        <DataGridTextColumn Header="Вiдбiр" Binding="{Binding Picking, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Кiл-ть одиницi вiдбору" Binding="{Binding QtyPickingUnits, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Вага 1шт кг" Binding="{Binding WeightPerPcKg, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Вага одиницi вiдбору кг" Binding="{Binding WeightPerPickingUnitKg, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Теоретична вага лiнiї кг" Binding="{Binding TheoreticalLineWeightKg, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Реальна вага лiнiї кг" Binding="{Binding RealLineWeightKg, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Рiзн.у вазi кг.реал. теор" Binding="{Binding WeightDiffRealTheorKg, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Толерантнiсть" Binding="{Binding Tolerance, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Дата консолiдацiї" Binding="{Binding ConsolidationDate, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Час вiдвантаження" Binding="{Binding ShippingTime, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Хто вiдвантажував" Binding="{Binding ShippedBy, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Рампа" Binding="{Binding Ramp, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <DataGridTextColumn Header="Мiсяць вiдвантаження" Binding="{Binding ShippingMonth, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyle94DCE3}" IsReadOnly="True"/>
+        <DataGridTextColumn Header="Надлишки для перегляду рекламацiй по нестачам" Binding="{Binding SurplusForReview}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>
+        <!--<DataGridTextColumn Header="Дата перегляду рекламацiї" Binding="{Binding ClaimReviewDate, UpdateSourceTrigger=PropertyChanged}" 
+                    HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"/>-->
+        
+        <DataGridTemplateColumn Header="Дата перегляду рекламацiї" 
+            HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"
+            SortMemberPath="ClaimReviewDate" ClipboardContentBinding="{Binding ClaimReviewDate, StringFormat='dd.MM.yyyy'}">
+            <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding ClaimReviewDate, StringFormat='dd.MM.yyyy'}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+            
+            <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                    <DatePicker SelectedDate="{Binding ClaimReviewDate, UpdateSourceTrigger=PropertyChanged}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTemplateColumn Header="Дата оновлення данних" Visibility="Hidden"
+            HeaderStyle="{StaticResource HighlightHeaderStyleC1E6E8}"
+            SortMemberPath="UpdateRecordDate" ClipboardContentBinding="{Binding UpdateRecordDate, StringFormat='dd.MM.yyyy'}">
+            <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding UpdateRecordDate, StringFormat='dd.MM.yyyy'}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+
+            <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                    <DatePicker SelectedDate="{Binding UpdateRecordDate, UpdateSourceTrigger=PropertyChanged}" />
+                </DataTemplate>
+            </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+
+
+
+    </x:Array>
+
+</ResourceDictionary>

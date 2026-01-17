@@ -1,0 +1,69 @@
+        //логіка для нажатия клавиши ctrl+c ctrl+v COPIPAST  с использованием dataTable
+		
+		
+        private void DataGrid_KeyDown(object sender, KeyEventArgs e)
+        {
+            // Проверяем нажатие Ctrl+V
+            if (e.Key == System.Windows.Input.Key.V && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+            {
+                var grid = sender as DataGrid;
+                if (grid == null) return;
+
+                // Получаем текст из буфера обмена
+                string clipboardText = Clipboard.GetText();
+                if (string.IsNullOrEmpty(clipboardText)) return;
+
+                // Разбиваем текст на строки и ячейки (Excel использует табуляцию \t)
+                string[] rows = clipboardText.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+
+                // Определяем начальную ячейку для вставки
+                var selectedCells = grid.SelectedCells;
+                if (selectedCells.Count == 0) return;
+
+                var startCell = selectedCells[0];
+                int startRowIndex = grid.Items.IndexOf(startCell.Item);
+                int startColumnIndex = startCell.Column.DisplayIndex;
+
+                for (int i = 0; i < rows.Length; i++)
+                {
+                    int currentRowIndex = startRowIndex + i;
+                    if (currentRowIndex >= grid.Items.Count) break; // Выход за пределы строк
+
+                    string[] cellValues = rows[i].Split('\t');
+                    var rowItem = grid.Items[currentRowIndex] as DataRowView;
+
+                    for (int j = 0; j < cellValues.Length; j++)
+                    {
+                        int currentColumnIndex = startColumnIndex + j;
+                        if (currentColumnIndex >= grid.Columns.Count) break; // Выход за пределы колонок
+
+                        var column = grid.Columns[currentColumnIndex];
+                        if (column.IsReadOnly) continue;
+
+                        string propertyName = "";
+
+                        // 1. Пытаемся получить путь из обычного Binding (для TextColumn)
+                        if (column is DataGridBoundColumn boundColumn && boundColumn.Binding is Binding b)
+                        {
+                            propertyName = b.Path.Path;
+                        }
+                        // 2. Пытаемся получить путь из ClipboardContentBinding (для TemplateColumn)
+                        else if (column.ClipboardContentBinding is Binding cb)
+                        {
+                            propertyName = cb.Path.Path;
+                        }
+
+                        if (!string.IsNullOrEmpty(propertyName) && rowItem != null)
+                        {
+                            try
+                            {
+                                // Конвертируем строку из буфера в тип данных колонки (DateTime и т.д.)
+                                Type targetType = rowItem.Row.Table.Columns[propertyName].DataType;
+                                rowItem.Row[propertyName] = MainWindowHelper.ConvertValue(cellValues[j], targetType);
+                            }
+                            catch { MessageBox.Show("Помилка формату даних"); }
+                        }
+                    }
+                }
+            }
+        }

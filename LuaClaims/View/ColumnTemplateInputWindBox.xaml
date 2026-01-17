@@ -1,0 +1,100 @@
+﻿<Window x:Class="LuaClaims.Model.DataModel.ColumnTemplateInputWindBox"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Введення даних"
+        SizeToContent="Height" Width="420"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="SingleBorderWindow"
+        AllowsTransparency="False"
+        Background="#F9F9F9"
+        FontFamily="Segoe UI Variable Display, Segoe UI"
+        TextOptions.TextFormattingMode="Display">
+
+    <Window.Resources>
+        <Style x:Key="FluentTextBox" TargetType="TextBox">
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#8A000000"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1.5"/>
+            <Style.Resources>
+                <Style TargetType="Border">
+                    <Setter Property="CornerRadius" Value="4"/>
+                </Style>
+            </Style.Resources>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
+            <TextBlock Text="&#xE946;" 
+                       FontFamily="Segoe Fluent Icons" 
+                       FontSize="18" 
+                       Foreground="#0067C0" 
+                       VerticalAlignment="Center" 
+                       Margin="0,0,12,0"/>
+            <TextBlock x:Name="lblPrompt" 
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap" 
+                       FontSize="14" 
+                       FontWeight="SemiBold"
+                       Foreground="#1A1A1A"
+                       Text="Введіть назву шаблону:"/>
+        </StackPanel>
+
+        <TextBox x:Name="txtResponse" 
+                 Grid.Row="1" 
+                 Style="{StaticResource FluentTextBox}"
+                 KeyDown="TxtResponse_KeyDown"
+                 FontSize="14"/>
+
+        <StackPanel Grid.Row="2" 
+                    Orientation="Horizontal" 
+                    HorizontalAlignment="Right" 
+                    Margin="0,24,0,0">
+
+            <Button x:Name="btnOk" 
+                    Content="Зберегти" 
+                    Width="110" 
+                    Height="32"
+                    IsDefault="True" 
+                    Click="BtnOk_Click" 
+                    Background="#0067C0" 
+                    Foreground="White"
+                    FontWeight="SemiBold"
+                    BorderThickness="0">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="4"/>
+                    </Style>
+                </Button.Resources>
+            </Button>
+
+            <Button x:Name="btnCancel" 
+                    Content="Відміна" 
+                    Width="110" 
+                    Height="32"
+                    Margin="12,0,0,0" 
+                    IsCancel="True" 
+                    Click="BtnCancel_Click"
+                    Background="#FFFFFF"
+                    BorderBrush="#D1D1D1"
+                    BorderThickness="1">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="4"/>
+                    </Style>
+                </Button.Resources>
+            </Button>
+        </StackPanel>
+    </Grid>
+</Window>

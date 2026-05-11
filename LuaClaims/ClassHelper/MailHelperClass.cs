@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Net.Mail;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -159,26 +160,84 @@ namespace LuaClaims.ClassHelper
         }
 
 
+        //public static ImageSource BytesToImage(byte?[] bytes)
+        //{
+        //    if (bytes == null || bytes.Length == 0) return null;
+        //    try
+        //    {
+        //        byte[] rawBytes = bytes.Select(b => b ?? 0).ToArray();
+        //        var image = new BitmapImage();
+        //        using (var ms = new MemoryStream(rawBytes))
+        //        {
+        //            image.BeginInit();
+        //            image.CacheOption = BitmapCacheOption.OnLoad;
+        //            image.StreamSource = ms;
+        //            image.EndInit();
+        //        }
+        //        return image;
+        //    }
+        //    catch { return null; }
+        //}
 
-
-        public static ImageSource BytesToImage(byte?[] bytes)
+        public static ImageSource BytesToImage(byte[]? bytes) // Принимает byte[]?
         {
             if (bytes == null || bytes.Length == 0) return null;
-            try
+
+            using (var ms = new MemoryStream(bytes))
             {
-                byte[] rawBytes = bytes.Select(b => b ?? 0).ToArray();
                 var image = new BitmapImage();
-                using (var ms = new MemoryStream(rawBytes))
-                {
-                    image.BeginInit();
-                    image.CacheOption = BitmapCacheOption.OnLoad;
-                    image.StreamSource = ms;
-                    image.EndInit();
-                }
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.StreamSource = ms;
+                image.EndInit();
                 return image;
             }
-            catch { return null; }
         }
+
+
+
+
+
+        public static bool IsValidEmailList(string emailInput)
+        {
+            if (string.IsNullOrWhiteSpace(emailInput))
+                return false;
+
+            // 1. Разделяем строку по символам ';' и ','
+            // убирает лишние пробелы или двойные разделители для .net9  (TrimEntries)
+            string[] emails = emailInput.Split(new[] { ';', ',' },StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            foreach (var email in emails)
+            {
+                // 2. Убираем лишние пробелы по краям каждого адреса
+                string trimmedEmail = email.Trim();
+
+                // 3. Проверяем конкретный адрес
+                if (!IsValidSingleEmail(trimmedEmail))
+                {
+                    return false; // Если хотя бы один адрес неверный — вся строка невалидна
+                }
+            }
+
+            return true;
+        }
+
+        private static bool IsValidSingleEmail(string email)
+        {
+            try
+            {
+                // Используем системный класс для проверки формата
+                var addr = new MailAddress(email);
+                return addr.Address == email;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+
+
 
 
 

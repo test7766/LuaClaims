@@ -1,6 +1,7 @@
 ﻿using ClosedXML.Excel;
 using LuaClaims.Model;
 using LuaClaims.Model.DataModel;
+using LuaClaims.View;
 using LuaClaims.ViewModel;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using System.Collections.ObjectModel;
@@ -457,19 +458,29 @@ namespace LuaClaims.ClassHelper
                 if (hasFullRows)
                 {
                     int rowsCount = groupedByItem.Count(g => g.Count() == dataGridMS.Columns.Count);
-                    var result = MessageBox.Show(
-                        $"Ви впевнені, що хочете видалити {rowsCount} записів?",
-                        "Підтвердження видалення",
-                        MessageBoxButton.YesNo,
-                        MessageBoxImage.Question);
+                    //var result = MessageBox.Show(
+                    //    $"Ви впевнені, що хочете видалити {rowsCount} записів?",
+                    //    "Підтвердження видалення",
+                    //    MessageBoxButton.YesNo,
+                    //    MessageBoxImage.Question);
+                    //if (result != MessageBoxResult.Yes)
+                    //{
+                    //    e.Handled = true;
+                    //    return; // Пользователь отказался удалять строки
+                    //}
 
-                  
+                    bool result = CustomMessageBoxYesNo.Show(
+                       $"Ви впевнені, що хочете видалити {rowsCount} записів?",
+                       "Підтвердження видалення",
+                       isWarning: true );
 
-                    if (result != MessageBoxResult.Yes)
+                    if (!result)
                     {
                         e.Handled = true;
-                        return; // Пользователь отказался удалять строки
+                        return; 
                     }
+
+
                 }
 
             //    4.Выполняем удаление / очистку
@@ -598,63 +609,166 @@ namespace LuaClaims.ClassHelper
             File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
         }
 
+        //public static void ExportDataGridToExcel(DataGrid dataGrid, string filePath)
+        //{
+        //    // 1. Получаем только видимые колонки в порядке их отображения (DisplayIndex)
+        //    var columns = dataGrid.Columns
+        //        .Where(c => c.Visibility == Visibility.Visible)
+        //        .OrderBy(c => c.DisplayIndex)
+        //        .ToList();
+
+        //    using (var workbook = new XLWorkbook())
+        //    {
+        //        var worksheet = workbook.Worksheets.Add("ExportedData");
+
+        //        // 2. Формируем заголовки
+        //        for (int i = 0; i < columns.Count; i++)
+        //        {
+        //            var cell = worksheet.Cell(1, i + 1);
+        //            cell.Value = columns[i].Header?.ToString() ?? "";
+        //            cell.Style.Font.Bold = true;
+        //            cell.Style.Fill.BackgroundColor = XLColor.LightGray;
+        //        }
+
+        //        // 3. Заполняем данными
+        //        int rowIndex = 2;
+        //        foreach (var item in dataGrid.Items)
+        //        {
+        //            for (int i = 0; i < columns.Count; i++)
+        //            {
+        //                var col = columns[i];
+        //                string cellValue = "";
+
+        //                // Извлекаем значение через Binding или SortMemberPath
+        //                if (col is DataGridTextColumn textCol && textCol.Binding is Binding binding)
+        //                {
+        //                    var prop = item.GetType().GetProperty(binding.Path.Path);
+        //                    if (prop != null && prop.PropertyType == typeof(DateTime))
+        //                    {
+        //                        var value = prop.GetValue(item);
+        //                        cellValue = value != null
+        //                                        ? ((DateTime)value).ToString("dd.MM.yyyy")
+        //                                        : "";
+        //                    }
+        //                    else
+        //                    {
+        //                        cellValue = prop?.GetValue(item)?.ToString() ?? "";
+        //                    }
+
+
+
+
+
+
+        //                }
+        //                else if (!string.IsNullOrEmpty(col.SortMemberPath))
+        //                {
+        //                    var prop = item.GetType().GetProperty(col.SortMemberPath);
+
+
+        //                    cellValue = prop?.GetValue(item)?.ToString() ?? "";
+
+
+        //                }
+
+        //                worksheet.Cell(rowIndex, i + 1).Value = cellValue;
+        //            }
+        //            rowIndex++;
+        //        }
+
+        //        // 4. Автоподбор ширины колонок для красоты
+        //        worksheet.Columns().AdjustToContents();
+
+        //        // 5. Сохраняем файл
+        //        workbook.SaveAs(filePath);
+        //    }
+        //}
+
+
         public static void ExportDataGridToExcel(DataGrid dataGrid, string filePath)
         {
-            // 1. Получаем только видимые колонки в порядке их отображения (DisplayIndex)
-            var columns = dataGrid.Columns
-                .Where(c => c.Visibility == Visibility.Visible)
-                .OrderBy(c => c.DisplayIndex)
-                .ToList();
-
-            using (var workbook = new XLWorkbook())
+            var waitingWindow = new WaitingWindow();
+            waitingWindow.Show();
+            try
             {
-                var worksheet = workbook.Worksheets.Add("ExportedData");
 
-                // 2. Формируем заголовки
-                for (int i = 0; i < columns.Count; i++)
-                {
-                    var cell = worksheet.Cell(1, i + 1);
-                    cell.Value = columns[i].Header?.ToString() ?? "";
-                    cell.Style.Font.Bold = true;
-                    cell.Style.Fill.BackgroundColor = XLColor.LightGray;
-                }
 
-                // 3. Заполняем данными
-                int rowIndex = 2;
-                foreach (var item in dataGrid.Items)
+                var columns = dataGrid.Columns
+                    .Where(c => c.Visibility == Visibility.Visible)
+                    .OrderBy(c => c.DisplayIndex)
+                    .ToList();
+
+                using (var workbook = new XLWorkbook())
                 {
+                    var worksheet = workbook.Worksheets.Add("ExportedData");
+
+                    // 1. Заголовки
                     for (int i = 0; i < columns.Count; i++)
                     {
-                        var col = columns[i];
-                        string cellValue = "";
-
-                        // Извлекаем значение через Binding или SortMemberPath
-                        if (col is DataGridTextColumn textCol && textCol.Binding is Binding binding)
-                        {
-                            var prop = item.GetType().GetProperty(binding.Path.Path);
-                            cellValue = prop?.GetValue(item)?.ToString() ?? "";
-                        }
-                        else if (!string.IsNullOrEmpty(col.SortMemberPath))
-                        {
-                            var prop = item.GetType().GetProperty(col.SortMemberPath);
-                            cellValue = prop?.GetValue(item)?.ToString() ?? "";
-                        }
-
-                        worksheet.Cell(rowIndex, i + 1).Value = cellValue;
+                        var cell = worksheet.Cell(1, i + 1);
+                        cell.Value = columns[i].Header?.ToString() ?? "";
+                        cell.Style.Font.Bold = true;
+                        cell.Style.Fill.BackgroundColor = XLColor.LightGray;
                     }
-                    rowIndex++;
+
+                    // 2. Данные
+                    int rowIndex = 2;
+                    foreach (var item in dataGrid.Items)
+                    {
+                        // Пропускаем заглушку для новой строки, если она есть
+                        if (item.ToString() == "{NewItemPlaceholder}") continue;
+
+                        for (int i = 0; i < columns.Count; i++)
+                        {
+                            var col = columns[i];
+                            var currentCell = worksheet.Cell(rowIndex, i + 1);
+
+                            // Определяем имя свойства
+                            string propertyName = "";
+                            if (col is DataGridTextColumn textCol && textCol.Binding is Binding binding)
+                                propertyName = binding.Path.Path;
+                            else
+                                propertyName = col.SortMemberPath;
+
+                            if (!string.IsNullOrEmpty(propertyName))
+                            {
+                                var prop = item.GetType().GetProperty(propertyName);
+                                if (prop != null)
+                                {
+                                    var value = prop.GetValue(item);
+
+                                    // ПРОВЕРКА НА ТИП DATETIME
+                                    if (value is DateTime dt)
+                                    {
+                                        currentCell.Value = dt; // Передаем объект даты
+                                        currentCell.Style.DateFormat.Format = "dd.mm.yyyy"; // Формат для Excel
+                                    }
+                                    else
+                                    {
+                                        // Для остальных типов просто приводим к строке
+                                        currentCell.Value = value?.ToString() ?? "";
+                                    }
+                                }
+                            }
+                        }
+                        rowIndex++;
+                    }
+
+                    worksheet.Columns().AdjustToContents();
+                    workbook.SaveAs(filePath);
                 }
-
-                // 4. Автоподбор ширины колонок для красоты
-                worksheet.Columns().AdjustToContents();
-
-                // 5. Сохраняем файл
-                workbook.SaveAs(filePath);
             }
+            catch (Exception ex)
+            {
+
+                MessageBox.Show("Пимилка експорту");
+            }
+            finally
+            {
+                waitingWindow.Close();
+            }    
+
         }
-
-
-
 
 
 

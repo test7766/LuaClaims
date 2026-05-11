@@ -1,6 +1,7 @@
 ﻿using LuaClaims.ClassHelper;
 using LuaClaims.Data.Repo;
 using LuaClaims.Model.DataModel;
+using LuaClaims.View;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -68,7 +69,7 @@ namespace LuaClaims.ViewModel
             catch (Exception ex)
             {
                 // Рекомендуется добавить логирование ошибок, чтобы не гадать, почему список пуст
-                System.Diagnostics.Debug.WriteLine($"Ошибка загрузки данных: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Помилка завантаження даннх: {ex.Message}");
             }
             finally
             {
@@ -86,16 +87,38 @@ namespace LuaClaims.ViewModel
             await _userMailListRepository.SaveAsync();
             await LoadDataAsync();
             UserMailListVMChanged?.Invoke();
+
+            CustomMessageBox.ShowCentered("Збережено", "Успіх ✔️");
         }
 
         private async Task DeleteAsync()
         {
+
+
+
+
+
             if (SelectedItem != null && SelectedItem.ID != 0)
             {
-                _userMailListRepository.Delete(SelectedItem);
-                await _userMailListRepository.SaveAsync();
-                await LoadDataAsync();
-                UserMailListVMChanged?.Invoke();
+
+                bool resultU = CustomMessageBoxYesNo.Show(
+                            $"Ви впевнені, що хочете видалити шаблон '{SelectedItem.Name}'?",
+                            "Підтвердження видалення",
+                            isWarning: true);
+
+                if (resultU)
+                {
+                    _userMailListRepository.Delete(SelectedItem);
+                    await _userMailListRepository.SaveAsync();
+
+                    SelectedItem = null; //Обнуление SelectedItem чтобы UI не пытался держать ссылку на удаленный объект.
+
+                    await LoadDataAsync();
+                    UserMailListVMChanged?.Invoke();
+                }
+                CustomMessageBox.ShowCentered("Успішно видалено", "Успіх 🧹🗑️");
+
+
             }
         }
 

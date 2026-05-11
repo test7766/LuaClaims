@@ -2,6 +2,7 @@
 using LuaClaims.Data.Repo;
 using LuaClaims.Model;
 using LuaClaims.Model.DataModel;
+using LuaClaims.View;
 using LuaClaims.ViewModel;
 using System.Collections.ObjectModel;
 using System.Data;
@@ -12,7 +13,6 @@ namespace LuaClaims.Data
 {
     public class MssqlClass
     {
-      
 
 
         public MssqlClass()
@@ -20,16 +20,17 @@ namespace LuaClaims.Data
          
         }
 
-
-
         //load from Mssql
         public static async Task LoadDataAsync(MainViewModel viewModel, IOrderRepository _orderRepository)
         {
+            var waitingWindow = new WaitingWindow();
+            waitingWindow.Show();
             try
             {
+            
                 // 1. Получение данных из БД через репозиторий
-             //   IEnumerable<Order> ordersFromDb = await _orderRepository.GetAllAsync();
-                IEnumerable<Order> ordersFromDb = await _orderRepository.GetAllLastDaysAsync(30);
+                //   IEnumerable<Order> ordersFromDb = await _orderRepository.GetAllAsync();
+                IEnumerable<Order> ordersFromDb = await _orderRepository.GetAllLastDaysAsync(45);
 
                 // 2. Маппинг в список моделей мапиг с IEnumerable<Order> ----> ObservableCollection<OrderModel>
                 ObservableCollection<OrderModel> mappedDatObColl = Mapers.MapEntityToObsrv(ordersFromDb);
@@ -40,7 +41,7 @@ namespace LuaClaims.Data
                 {
                     viewModel.OrdersMS.Add(item);
                 }
-                              
+
                 // 4. Обновление DataTable (CurrentDataMS)
                 // Используем созданный ранее метод ToDataTable
 
@@ -49,12 +50,59 @@ namespace LuaClaims.Data
                 //viewModel.CurrentDataMS.AcceptChanges();
 
                 viewModel._deletedOrders = new List<OrderModel>();
+
+                //  MessageBox.Show($"Знайдено: {ordersFromDb.Count()} записів", "Успіх", MessageBoxButton.OK, MessageBoxImage.Information);
+                //   MessageBox.Show(App.Current.MainWindow, $"Знайдено: {ordersFromDb.Count()} записів", "Успіх", MessageBoxButton.OK, MessageBoxImage.Information);
+                CustomMessageBox.ShowCentered($"Знайдено: {ordersFromDb.Count()} записів", "Успіх");
+
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Помилка завантаження: {ex.Message}");
             }
+            finally { 
+                waitingWindow.Close();
+            }
         }
+
+
+
+        public static async Task LoadDataArchiveAsync(ArchiveFilterVM archiveFilterVM, IOrderRepository _orderRepository)
+        {
+            int rowcount = 0;
+            try
+            {
+                if (archiveFilterVM.RowCount != "Всі")
+                    rowcount = Convert.ToInt32(archiveFilterVM.RowCount);
+                
+             
+
+                IEnumerable<Order> ordersFromDb = await _orderRepository.GetArchive(archiveFilterVM.StartDate, archiveFilterVM.EndDate, rowcount);
+              //  IEnumerable<Order> ordersFromDb = await _orderRepository.GetAllLastDaysAsync(45);
+
+
+                ObservableCollection<OrderModel> mappedDataFromArchive = Mapers.MapEntityToObsrv(ordersFromDb);
+
+
+                archiveFilterVM.OrdersMS.Clear();
+                foreach (var item in mappedDataFromArchive)
+                {
+                    archiveFilterVM.OrdersMS.Add(item);
+                }
+
+              
+               // MessageBox.Show(App.Current.MainWindow,$"Знайдено: {ordersFromDb.Count()} записів", "Успіх", MessageBoxButton.OK, MessageBoxImage.Information);
+                CustomMessageBox.ShowCentered( $"Знайдено: {ordersFromDb.Count()} записів","Успіх");
+
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Помилка завантаження: {ex.Message}");
+            }
+
+
+        }
+
 
 
 
@@ -115,7 +163,8 @@ namespace LuaClaims.Data
                 foreach (var o in OrdersMS) o.State = OrderState.Unchanged;
 
 
-                MessageBox.Show("Дані успішно синхронізовані з MSSQL!", "Успіх", MessageBoxButton.OK, MessageBoxImage.Information);
+              //  MessageBox.Show("Дані успішно синхронізовані з MSSQL!", "Успіх", MessageBoxButton.OK, MessageBoxImage.Information);
+                CustomMessageBox.ShowCentered($"Дані успішно синхронізовані з журналом!", "Успіх");
             }
             catch (Exception ex)
             {
@@ -126,28 +175,6 @@ namespace LuaClaims.Data
                 waitingWindow.Close();
             }
         }
-
-
-        public static async Task SaveTemplateToSqlAsync(IColumnTemplateRepository columnTemplateRepository, ObservableCollection<string> AddedColumns)
-        {
-
-
-            var newTemplate = new ColumnTemplate
-            {
-                Name = "тест",
-                Columns = AddedColumns.ToList()
-            };
-
-            var qwerty = columnTemplateRepository.GetAllAsync();
-            await columnTemplateRepository.AddAsync(newTemplate);
-            await columnTemplateRepository.SaveAsync();
-            System.Windows.MessageBox.Show($"Шаблон '{"тест"}' успішно збережено!");
-
-
-        }
-
-
-
 
 
 
@@ -167,7 +194,7 @@ namespace LuaClaims.Data
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"Помилка: {ex.Message}");
+                MessageBox.Show($"Помилка: {ex.Message}");
                 return false;
             }
         }

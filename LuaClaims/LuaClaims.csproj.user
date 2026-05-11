@@ -1,11 +1,19 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <PropertyGroup />
+  <PropertyGroup>
+    <_LastSelectedProfileId>C:\Users\rpyshniak\source\repos\LuaClaims\LuaClaims\Properties\PublishProfiles\FolderProfile.pubxml</_LastSelectedProfileId>
+  </PropertyGroup>
   <ItemGroup>
     <Compile Update="View\ColumnTemplateInputWindBox.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="View\ColumnsTemplate.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="View\CustomMessageBox.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="View\CustomMessageBoxYesNo.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="View\MailSignWindow.xaml.cs">
@@ -18,6 +26,9 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="View\WaitingWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="View\WindowArchiveFilter.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
   </ItemGroup>

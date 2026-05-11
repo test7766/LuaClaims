@@ -99,19 +99,7 @@ namespace LuaClaims.ViewModel
 
  
 
-        private string PromptForInput(string prompt, string title = "Ввод")
-        {
-
-            var inputBox = new ColumnTemplateInputWindBox(prompt, title);
-            if (inputBox.ShowDialog() == true)
-                return inputBox.ResponseText;
-
-
-
-            return null;
-
-        }
-
+   
         private async void BtnRenameTemplate_Click(object sender, RoutedEventArgs e)
         {
 

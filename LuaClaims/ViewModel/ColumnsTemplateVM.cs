@@ -2,6 +2,7 @@
 using LuaClaims.Data;
 using LuaClaims.Data.Repo;
 using LuaClaims.Model.DataModel;
+using LuaClaims.View;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -132,11 +133,13 @@ namespace LuaClaims.ViewModel
                 int id = SelectedTemplate.ID;
                 if (success)
                 {
-                    MessageBox.Show(
-                    $"Шаблон {SelectedTemplate.Name} збережено",
-                    "Підтвердження видалення",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Question);
+                    //MessageBox.Show(
+                    //$"Шаблон {SelectedTemplate.Name} збережено",
+                    //"Підтвердження видалення",
+                    //MessageBoxButton.OK,
+                    //MessageBoxImage.Question);
+
+                    CustomMessageBox.ShowCentered($"Шаблон {SelectedTemplate.Name} збережено", "Підтвердження збереження");
 
                     await LoadAllTemplatesAsync(); // Обновляем список в ComboBox
 
@@ -212,7 +215,8 @@ namespace LuaClaims.ViewModel
                 // Проверка на уникальность (опционально)
                 if (AllTemplates.Any(t => t.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
                 {
-                    MessageBox.Show("Шаблон з такою назвою вже існує!");
+                   // MessageBox.Show("Шаблон з такою назвою вже існує!");
+                    CustomMessageBox.ShowCentered($"Шаблон з такою назвою вже існує!", "УВАГА⚠️");
                     return;
                 }
 
@@ -252,14 +256,37 @@ namespace LuaClaims.ViewModel
         }
 
         // Кнопка "Корзина" (Удаление)
+        //public async Task DeleteTemplateAsync()
+        //{
+        //    if (SelectedTemplate == null) return;
+
+        //    var result = MessageBox.Show($"Ви впевнені, що хочете видалити шаблон '{SelectedTemplate.Name}'?",
+        //        "Підтвердження видалення", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+        //    if (result == MessageBoxResult.Yes)
+        //    {
+        //        _columnTemplateRepository.Delete(SelectedTemplate);
+        //        await _columnTemplateRepository.SaveAsync();
+
+        //        await LoadAllTemplatesAsync();
+        //        AddedColumns.Clear();
+        //        SelectedTemplate = null;
+        //        await NotifyChanges(); // Уведомляем главное меню
+        //    }
+        //}
+
         public async Task DeleteTemplateAsync()
         {
             if (SelectedTemplate == null) return;
 
-            var result = MessageBox.Show($"Ви впевнені, що хочете видалити шаблон '{SelectedTemplate.Name}'?",
-                "Підтвердження видалення", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            // Вызываем ваше новое окно
+            bool result = CustomMessageBoxYesNo.Show(
+                $"Ви впевнені, що хочете видалити шаблон '{SelectedTemplate.Name}'?",
+                "Підтвердження видалення",
+                isWarning: true // Включит красный стиль и иконку удаления
+            );
 
-            if (result == MessageBoxResult.Yes)
+            if (result) // Если нажали "Так, видалити" (true)
             {
                 _columnTemplateRepository.Delete(SelectedTemplate);
                 await _columnTemplateRepository.SaveAsync();
@@ -267,7 +294,7 @@ namespace LuaClaims.ViewModel
                 await LoadAllTemplatesAsync();
                 AddedColumns.Clear();
                 SelectedTemplate = null;
-                await NotifyChanges(); // Уведомляем главное меню
+                await NotifyChanges();
             }
         }
 

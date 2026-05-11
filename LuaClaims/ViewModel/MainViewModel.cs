@@ -3,6 +3,7 @@ using LuaClaims.Data;
 using LuaClaims.Data.Repo;
 using LuaClaims.Model;
 using LuaClaims.Model.DataModel;
+using LuaClaims.View;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Data;
@@ -38,6 +39,8 @@ namespace LuaClaims.ViewModel
         public ICommand LoadDataCommand { get; }
         public ICommand FindBQCommand { get; } //для bq полей
         public ICommand SaveToSqlCommand { get; }
+        public ICommand ExportExcelCommand { get; }
+
         public ICommand SaveBqtoMSsqlCommand { get; }
 
         //оислеживания состояния
@@ -166,6 +169,9 @@ namespace LuaClaims.ViewModel
 
             SaveToSqlCommand = new RelayCommand(async _ => await MssqlClass.SaveToSqlAsync(_orderRepository, OrdersMS, _deletedOrders), _ => CanSave());
 
+
+      //      ExportExcelCommand = new RelayCommand(ExecuteExportToExcel, _ => CanExportToExcel());
+
             // Команда сохранения полученных данных c BQ в MSSQL
             SaveBqtoMSsqlCommand = new RelayCommand(async _ => await ExecuteSaveBqToSql(), _ => CanSaveBqData());
 
@@ -174,6 +180,22 @@ namespace LuaClaims.ViewModel
             // Создаем View для привязки к DataGrid (живой поиск)
             OrdersView = CollectionViewSource.GetDefaultView(OrdersMS); //<------ WARNING!!!!!
         }
+
+
+        //public  void ExecuteExportToExcel(object param)
+        //{
+
+        //}
+        //private bool CanExportToExcel()
+        //{
+        //    var anyDataGrid = OrdersMS.Any();
+        //    return anyDataGrid;
+        //}
+
+
+
+
+
         public async Task LoadTemplatesAsync()
         {
             var data = await _columnTemplateRepository.GetAllAsync();
@@ -357,7 +379,10 @@ namespace LuaClaims.ViewModel
         private bool CanSaveBqData()
         {
             //  return CurrentDataBQ != null && CurrentDataBQ.Rows.Count > 0;
+           
             return OrdersBQ.Count() > 0;
+           
+
         }
 
         private async Task ExecuteSaveBqToSql()
@@ -379,7 +404,8 @@ namespace LuaClaims.ViewModel
                 // 3. Сохраняем изменения в MSSQL одним пакетом
                 await _orderRepository.SaveAsync();
 
-                MessageBox.Show("Дані успішно перенесені из BigQuery в MSSQL!", "Успіх");
+              //  MessageBox.Show("Дані успішно перенесені из BigQuery в MSSQL!", "Успіх");
+                CustomMessageBox.ShowCentered($"Збережено {OrdersBQ.Count()}  записів в журнал!", "Успіх");
 
                 // 4. Сбрасываем статус моделей на Unchanged, так как они теперь есть в базе
                 foreach (var order in OrdersMS)
@@ -469,8 +495,11 @@ namespace LuaClaims.ViewModel
             }
 
             // 5. Обновляем UI коллекцию
-            var result = filtered.ToList();
+            var result = filtered.OrderBy(x => x.ID).ToList();
+           
+
             OrdersMS.Clear();
+
             foreach (var item in result)
             {
                 OrdersMS.Add(item);
@@ -480,6 +509,10 @@ namespace LuaClaims.ViewModel
         }
 
 
+
+
+
+   
 
 
 

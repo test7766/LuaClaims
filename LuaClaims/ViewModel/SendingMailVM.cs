@@ -1,8 +1,10 @@
 ﻿using LuaClaims.ClassHelper;
 using LuaClaims.Data.Repo;
 using LuaClaims.Model.DataModel;
+using LuaClaims.View;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
@@ -151,31 +153,31 @@ namespace LuaClaims.ViewModel
 
 
 
-        private void ApplySignature()
-        {
-            if (SelectedSign != null)
-            {
-                string imageTag = "";
+        //private void ApplySignature()
+        //{
+        //    if (SelectedSign != null)
+        //    {
+        //        string imageTag = "";
 
-                // Если есть картинка, конвертируем её в Base64 для HTML
-                if (SelectedSign.Image != null && SelectedSign.Image.Length > 0)
-                {
-                    byte[] rawBytes = SelectedSign.Image.Select(b => b ?? 0).ToArray();
-                    string base64 = Convert.ToBase64String(rawBytes);
-                    imageTag = $"<br/><img src=\"data:image/png;base64,{base64}\" alt=\"signature\" />";
-                }
+        //        // Если есть картинка, конвертируем её в Base64 для HTML
+        //        if (SelectedSign.Image != null && SelectedSign.Image.Length > 0)
+        //        {
+        //            byte[] rawBytes = SelectedSign.Image.Select(b => b ?? 0).ToArray();
+        //            string base64 = Convert.ToBase64String(rawBytes);
+        //            imageTag = $"<br/><img src=\"data:image/png;base64,{base64}\" alt=\"signature\" />";
+        //        }
 
-                // Формируем HTML подпись (если MailBody — это HTML)
-                string signatureHtml = $"<br/><br/>--<br/>{SelectedSign.Textsignature?.Replace("\n", "<br/>")}{imageTag}";
+        //        // Формируем HTML подпись (если MailBody — это HTML)
+        //        string signatureHtml = $"<br/><br/>--<br/>{SelectedSign.Textsignature?.Replace("\n", "<br/>")}{imageTag}";
 
-                MailMessageText += signatureHtml;
-            }
-        }
+        //        MailMessageText += signatureHtml;
+        //    }
+        //}
 
 
         private bool CanSendReportTamplate(object parameter)
         {
-            return !string.IsNullOrWhiteSpace(MailMessageText) && !string.IsNullOrWhiteSpace(MailTo);
+            return !string.IsNullOrWhiteSpace(MailMessageText) && !string.IsNullOrWhiteSpace(MailTo) && !string.IsNullOrEmpty(MailSubject);
         }
 
 
@@ -185,13 +187,36 @@ namespace LuaClaims.ViewModel
             long totalSize = AttachedFiles.Sum(f => new FileInfo(f).Length);
             if (totalSize > 20 * 1024 * 1024) // 20 MB
             {
-                MessageBox.Show("Обсяг вкладень перевищує ліміт Gmail (25 МБ).");
+               // MessageBox.Show("Обсяг вкладень перевищує ліміт Gmail (25 МБ).");
+                CustomMessageBox.ShowCentered("Обсяг вкладень перевищує ліміт Gmail (25 МБ).", "Увага ⚠️");
                 return;
             }
             Mouse.OverrideCursor = Cursors.Wait;
             try
             {
-                byte[] sigImg = SelectedSign?.Image?.Select(b => b ?? 0).ToArray();
+
+
+                if (!MailHelperClass.IsValidEmailList(MailTo))
+                {
+                    CustomMessageBox.ShowCentered("Введіть адресу одержувача\\одержувачів поштової скриньки", "Увага ⚠️");
+                    return;
+                }
+          
+                if (!string.IsNullOrEmpty(MailCC))
+                {
+                    if (!MailHelperClass.IsValidEmailList(MailCC))
+                    {
+                        CustomMessageBox.ShowCentered("Введіть адресу копії одержувача\\одержувачів поштової скриньки", "Увага ⚠️");
+                        return;
+                    }
+                }
+
+
+
+
+              //  byte[] sigImg = SelectedSign?.Image?.Select(b => b ?? 0).ToArray();
+                byte[]? sigImg = SelectedSign?.Image;
+              //  byte[] sigImg = SelectedSign?.Image ?? Array.Empty<byte>();
                 // Теперь мы не зависим от parameter, а берем данные из свойств VM
                 await MailHelperClass.SendGmailAsync(
                     JsonKeyPath,
@@ -202,7 +227,9 @@ namespace LuaClaims.ViewModel
                     AttachedFiles,
                     sigImg);
 
-                MessageBox.Show("Лист успішно надіслано!", "Успіх", MessageBoxButton.OK, MessageBoxImage.Information);
+              //  MessageBox.Show("Лист успішно надіслано!", "Успіх", MessageBoxButton.OK, MessageBoxImage.Information);
+                CustomMessageBox.ShowCentered("Лист успішно надіслано!", "Успіх 📤");
+
             }
             catch (Exception ex)
             {
@@ -241,5 +268,10 @@ namespace LuaClaims.ViewModel
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
+
+
+
+
+
     }
 }

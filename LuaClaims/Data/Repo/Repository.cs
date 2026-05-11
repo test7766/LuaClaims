@@ -31,6 +31,7 @@ namespace LuaClaims.Data.Repo
             await _dbSemaphore.WaitAsync();
             try
             {
+
                 return await _dbSet.AsNoTracking().ToListAsync();
             }
             finally
@@ -54,7 +55,40 @@ namespace LuaClaims.Data.Repo
 
         public async Task<T?> GetByIdAsync(int id)
         {
+
             return await _dbSet.FindAsync(id);
+        }
+
+
+
+        public async Task<IEnumerable<T>> GetArchive(DateTime? dateTimeStart, DateTime? dateTimeStop, int? rows = 0)
+        {
+            IQueryable<T> query = _dbSet.AsNoTracking();
+
+            if (dateTimeStart.HasValue && dateTimeStop.HasValue)
+            {
+                // 1. Принудительно сбрасываем начало на 00:00:00.000
+                DateTime start = dateTimeStart.Value.Date;
+
+                // 2. Устанавливаем конец дня на 23:59:59.999
+                // .Date берет 26.01.2026 00:00:00, AddDays(1) делает 27.01.2026 00:00:00,
+                // а AddTicks(-1) откатывает на одну единицу назад к концу предыдущего дня.
+                DateTime end = dateTimeStop.Value.Date.AddDays(1).AddTicks(-1);
+
+                // Теперь запрос увидит записи со временем 09:58:19, так как они < 23:59:59
+                query = query.Where(x => (x as Order).UpdateRecordDate >= start &&
+                                         (x as Order).UpdateRecordDate <= end);
+            }
+
+            // Сортировка по убыванию даты обновления, чтобы последние измененные были первыми
+            query = query.OrderBy(x => (x as Order).UpdateRecordDate);
+
+            if (rows.HasValue && rows.Value > 0)
+            {
+                query = query.Take(rows.Value);
+            }
+
+            return await query.ToListAsync();
         }
 
 
@@ -102,6 +136,9 @@ namespace LuaClaims.Data.Repo
 
         public void Delete(T entity)
         {
+            //  для очистки памяти от дубликатов по ID
+            DetachLocal(entity);
+
             _dbSet.Remove(entity);
         }
 

@@ -9,6 +9,8 @@ namespace LuaClaims.Data.Repo
         Task<IEnumerable<T>> GetAllAsync();
         Task<IEnumerable<T>> GetAllLastDaysAsync(int days);
 
+        Task<IEnumerable<T>> GetArchive(DateTime? dateTimeStart, DateTime? dateTimeStop, int? rows);
+
 
         Task<T?> GetByIdAsync(int id);
         Task AddAsync(T entity);

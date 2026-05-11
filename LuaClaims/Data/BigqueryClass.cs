@@ -2,28 +2,24 @@
 using Google.Cloud.BigQuery.V2;
 using LuaClaims.ClassHelper;
 using LuaClaims.Model;
+using LuaClaims.View;
 using LuaClaims.ViewModel;
-using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
 using System.Data;
 using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
+using System.Text.RegularExpressions;
 using System.Windows;
-using System.Windows.Controls;
 
 namespace LuaClaims.Data
 {
     public class BigqueryClass
     {
         
-        private static readonly string executableLocation = AppDomain.CurrentDomain.BaseDirectory;
-        private static readonly string jsonKeyFilePath = Path.Combine(executableLocation, @"Key\credentionalBQ.json");
+        private static readonly string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
+        //   private static readonly string jsonKeyFilePath = Path.Combine(baseDirectory, @"Key\credentionalBQ.json");
+        private static readonly string jsonKeyFilePath = Path.Combine(baseDirectory, "Key", "credentionalBQ.json");
+
         private static string projectId = "ua-prod-data-usecases";
-        private static string functionCall = "`ua-prod-data-usecases.Loreal.OrderShipmentHistoryFinalJournalWPF9`(@param1, @param2)";
+        private static string functionCall = "`ua-prod-data-usecases.Loreal.OrderShipmentHistoryFinalJournalWPF98`(@param1, @param2)";
         private static string schemaQuery = $"SELECT * FROM {functionCall} LIMIT 0";
 
         //public static async Task<DataTable> LoadFromBQ(string resultZakaz, string resultArticle)
@@ -162,8 +158,12 @@ namespace LuaClaims.Data
                 // 4. Итерируемся по ИСХОДНЫМ массивам, чтобы сохранить порядок и добавить заглушки
                 for (int i = 0; i < zakazArr.Length; i++)
                 {
-                    string searchedZakaz = zakazArr[i]?.Substring(0, zakazArr[i].Length - 2) ?? "";
-                    string searchedArticle = articlesArr[i]?.Substring(0, articlesArr[i].Length - 2) ?? "";
+                //    string searchedZakaz = zakazArr[i]?.Substring(0, zakazArr[i].Length - 2) ?? "";
+                    string searchedZakaz = Regex.Replace(zakazArr[i] ?? "", @"\|.*", "").Trim();
+
+                //    string searchedArticle = articlesArr[i]?.Substring(0, articlesArr[i].Length - 2) ?? "";
+                    string searchedArticle = Regex.Replace(articlesArr[i] ?? "", @"\|.*", "").Trim();
+
                     var searchedPair = (searchedZakaz, searchedArticle);
 
                     if (foundDataLookup.TryGetValue(searchedPair, out OrderModel foundModel))
@@ -185,7 +185,22 @@ namespace LuaClaims.Data
                         });
                     }
                 }
-                MessageBox.Show($"Знайдено записів: {foundResultsBQ.Count()}");
+
+
+                // Закрываем WaitingWindow
+            //   waitingWindow.Close();
+
+                // Определяем позицию (левый край главного окна + небольшой отступ)
+                double x = App.Current.MainWindow.Left + 20;
+                double y = App.Current.MainWindow.Top + 100;
+
+                // Вызываем стильное уведомление
+                CustomMessageBox.ShowCentered(
+                    $"Знайдено: {foundResultsBQ.Count()} записів",
+                    "Успіх"
+                );
+
+              // MessageBox.Show($"Знайдено записів: {foundResultsBQ.Count()}");
 
             }
             catch (Exception ex)

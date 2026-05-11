@@ -34,24 +34,24 @@
                     <MenuItem Padding="8">
                         <MenuItem.Header>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE700;" FontSize="16" VerticalAlignment="Center"/>
+                                <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE700;" FontSize="16" VerticalAlignment="Center"/>
                                 <TextBlock Text="Меню" Margin="8,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center"/>
                             </StackPanel>
                         </MenuItem.Header>
                         <MenuItem Header="Редагування колонок" Click="MenuFilter_Click">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8B9;" FontSize="14"/>
+                                <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE8B9;" FontSize="14"/>
                             </MenuItem.Icon>
                         </MenuItem>
 
                         <MenuItem Header="Редагування списків надсилання" Click="UserMailList_Click">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE716;" FontSize="14"/>
+                                <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE716;" FontSize="14"/>
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="Керування поштовими підписами" Click="SignConfig_Click">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE70F;" FontSize="14"/>
+                                <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE70F;" FontSize="14"/>
                             </MenuItem.Icon>
                         </MenuItem>
 
@@ -60,7 +60,7 @@
 
                         <MenuItem Header="Надіслати лист клієнту" Click="MenuSendEmain_Click">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE715;" FontSize="14"/>
+                                <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE715;" FontSize="14"/>
                             </MenuItem.Icon>
                         </MenuItem>
 
@@ -68,52 +68,62 @@
 
                         <MenuItem Header="Інформація" Click="Menu_Information">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE946;" FontSize="14"/>
+                                <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE946;" FontSize="14"/>
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Архів" Click="MenuArchive_Click">
+                            <MenuItem.Icon>
+                                <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE946;" FontSize="14"/>
                             </MenuItem.Icon>
                         </MenuItem>
 
-                     
 
-                    
+
+
+
+
+
+
 
                         <Separator/>
 
                         <MenuItem Header="Налаштування" Click="Config_Click">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE713;" FontSize="14"/>
+                                <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE713;" FontSize="14"/>
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="Завершити роботу" Click="ExitApp_Click">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE713;" FontSize="14"/>
+                                <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE713;" FontSize="14"/>
                             </MenuItem.Icon>
                         </MenuItem>
                     </MenuItem>
                 </Menu>
-
 
                 <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" Margin="5,10"/>
                 <!--<Button Style="{StaticResource ToolBarButton}" Click="BtnLoad_Click">-->
                 <Button Style="{DynamicResource AccentButtonStyle}" Margin="5,0,5,0"
                         Command="{Binding LoadDataCommand}"> 
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE896;" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE896;" VerticalAlignment="Center" Margin="0,0,5,0"/>
                         <TextBlock Text="Завантажити все"/>
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource ToolBarButton}" 
                         Command="{Binding SaveToSqlCommand}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE74E;" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE74E;" VerticalAlignment="Center" Margin="0,0,5,0"/>
                         <TextBlock Text="Зберегти"/>
                     </StackPanel>
                 </Button>
 
 
 
-                <Button Style="{StaticResource ToolBarButton}" Click="Export_Click">
+                <Button Style="{StaticResource ToolBarButton}" 
+                         Command="{Binding ExportExcelCommand}"
+                        Click="Export_Click">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xe78c;" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xe78c;" VerticalAlignment="Center" Margin="0,0,5,0"/>
                         <TextBlock Text="Експорт"/>
                     </StackPanel>
                 </Button>
@@ -121,7 +131,7 @@
                 
                 <Button  Command="{Binding AddOrderCommand}" Style="{StaticResource ToolBarButton}" >
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xF164;" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xF164;" VerticalAlignment="Center" Margin="0,0,5,0"/>
                         <TextBlock Text="Додати рядок"/>
                     </StackPanel>
                 </Button>
@@ -142,14 +152,14 @@
          
                 <Button Style="{StaticResource ToolBarButton}" Click="BtnResetColumn_Click" >
                     <StackPanel Orientation="Horizontal" >
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE72C;" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE72C;" VerticalAlignment="Center" Margin="0,0,5,0"/>
                         <TextBlock Text="Колонки по замовчуванню" FontFamily="Segoe UI Variable Display, Segoe UI, Tahoma"/>
                     </StackPanel>
                 </Button>
            
                 <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" Margin="15,10"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="5,0,0,0">
-                    <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE721;" VerticalAlignment="Center" FontSize="16" Foreground="Gray"/>
+                    <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE721;" VerticalAlignment="Center" FontSize="16" Foreground="Gray"/>
                     <TextBox x:Name="txtSearch" ToolTip="пошук по видимій частині dataGrid по типу %like%" 
                              Width="250"
                              Margin="5,0,0,8" 
@@ -165,7 +175,7 @@
                 <TextBlock Text="Фільтри" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" HorizontalAlignment="Center" FontFamily="Segoe UI Variable Display, Segoe UI, Tahoma"/>
 
                 <TextBlock Text="📝 Останні записи:" Margin="0,10,0,2" FontFamily="Segoe UI Variable Display, Segoe UI, Tahoma"/>
-                <xctk:IntegerUpDown Name="numSelector" Minimum="0" Maximum="5000" Value="0" />
+                <xctk:IntegerUpDown Name="numSelector" Minimum="0" Maximum="5000" Value="0"  KeyDown="KeyDownEnter_click"/>
 
                 <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" Margin="0 5 0 0"/>
 
@@ -216,11 +226,11 @@
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Журнал претензій" VerticalAlignment="Center"/>
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xF000;" VerticalAlignment="Center"  Margin="10,0,0,0"/>
+                        <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xF000;" VerticalAlignment="Center"  Margin="10,0,0,0"/>
                     </StackPanel>
                 </TabItem.Header>
                 
-                <Grid>
+                <!--<Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
@@ -249,11 +259,60 @@
                                 <EventSetter Event="SelectionChanged" Handler="ContextMenuComboBox_SelectionChanged"/>
                             </Style>
                         </DataGrid.Resources>
-                        
                     </DataGrid>
+                </Grid>-->
+                <Grid ShowGridLines="False">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DataGrid x:Name="dataGrid" 
+                                ItemsSource="{Binding OrdersView}"
+                                CellStyle="{StaticResource SpecialComboboxMS}"
+                                Grid.Row="0" 
+                                Margin="0,0,0,10"
+                                AutoGenerateColumns="False"
+                                CanUserReorderColumns="True"
+                                CanUserResizeColumns="True"
+                                CanUserSortColumns="True" 
+                                FrozenColumnCount="4"   
+                                AlternatingRowBackground="#F9F9F9"
+                                CanUserAddRows="True"
+                                IsReadOnly="False"
+                                SelectionUnit="Cell"
+                                SelectionMode="Extended"
+                                RowDetailsVisibilityMode="Collapsed"
+                                PreviewKeyDown="DataGrid_PreviewKeyDown"
+                                KeyDown="DataGrid_KeyDown"
+                                MouseDoubleClick="dataGrid_MouseDoubleClick">
+                        <DataGrid.Resources>
+                            <Style TargetType="ComboBox">
+                                <EventSetter Event="SelectionChanged" Handler="ContextMenuComboBox_SelectionChanged"/>
+                            </Style>
+                        </DataGrid.Resources>
 
-                    
+                    </DataGrid>
+       
+
+                    <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Top" Margin="5">
+                        <Button Click="ScrollToBottom_Click"  Padding="5" ToolTip="В конец">
+                            <TextBlock Text="👇" FontSize="15"/>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Bottom" Margin="5">
+                        <Button Click="ScrollToTop_Click" Margin="0,5"  Padding="5" ToolTip="В начало">
+                            <TextBlock Text="☝️" FontSize="15"/>
+                        </Button>
+                    </StackPanel>
+
                 </Grid>
+
+
+
             </TabItem>
 
             
@@ -262,7 +321,7 @@
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Пошук нових даних" VerticalAlignment="Center"/>
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xe721;" VerticalAlignment="Center"  Margin="10,0,0,0"/>
+                        <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xe721;" VerticalAlignment="Center"  Margin="10,0,0,0"/>
                     </StackPanel>
                 </TabItem.Header>
 
@@ -327,19 +386,19 @@
                                         Style="{StaticResource ButtonStyleSearchBq}" 
                                         Margin="0,0,0,5">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE721;" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE721;" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                         <TextBlock Text="Знайти"/>
                                     </StackPanel>
                                 </Button>
                                 <Button x:Name="btnGetBq" Click="ClearGrig_Click" Height="30" Style="{StaticResource FluentPrimaryButtonStyle}" Margin="0,5,0,0">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE74D;" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE74D;" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                         <TextBlock Text="Очистити Grid"/>
                                     </StackPanel>
                                 </Button>
                                 <Button x:Name="btnZakazArticle" Click="ClearSearch_Click" Height="30" Style="{StaticResource FluentPrimaryButtonStyle}" Margin="0,5,0,0">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE894;" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE894;" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                         <TextBlock Text="Очистити пошук"/>
                                     </StackPanel>
                                 </Button>
@@ -347,7 +406,7 @@
                                         Style="{StaticResource FluentPrimaryButtonStyle}" 
                                         Height="30"  Margin="0,5,0,0">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE74E;" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock FontFamily="/Resources/Fonts/#Segoe Fluent Icons" Text="&#xE74E;" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                         <TextBlock Text="Зберегти в журнал"/>
                                     </StackPanel>
                                 </Button>

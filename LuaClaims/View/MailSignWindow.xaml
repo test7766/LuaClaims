@@ -32,7 +32,6 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-
                 <StackPanel Grid.Row="0" Margin="0,0,0,15">
                     <Label Content="Назва підпису (для списку):"/>
                     <TextBox Text="{Binding SelectedSign.Name, UpdateSourceTrigger=PropertyChanged}"/>
@@ -40,8 +39,24 @@
 
                 <StackPanel Grid.Row="1" Margin="0,0,0,15">
                     <Label Content="Текст підпису:"/>
-                    <TextBox Text="{Binding SelectedSign.Textsignature, UpdateSourceTrigger=PropertyChanged}" 
-                             AcceptsReturn="True" Height="80" TextWrapping="Wrap"/>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="80" MinHeight="40"/>
+                            <RowDefinition Height="5"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBox Grid.Row="1" 
+                             Text="{Binding SelectedSign.Textsignature, UpdateSourceTrigger=PropertyChanged}" 
+                             AcceptsReturn="True" 
+                             TextWrapping="Wrap"
+                             VerticalAlignment="Stretch"/>
+                        <GridSplitter Grid.Row="2" 
+                              Height="5" 
+                              HorizontalAlignment="Stretch" 
+                              Background="#DDD" 
+                              ResizeBehavior="PreviousAndNext"/>
+                    </Grid>
                 </StackPanel>
 
                 <GroupBox Grid.Row="2" Header="Зображення / Логотип">

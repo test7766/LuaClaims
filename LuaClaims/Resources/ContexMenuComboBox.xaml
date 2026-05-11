@@ -46,7 +46,7 @@
                             </StackPanel.Resources>
 
                             <Label Content="-- Обгрунтування вiдповiдi на рекламацiю --"/>
-                            <ComboBox Width="320"  FontFamily="Tahoma">
+                            <ComboBox Width="320"  FontFamily="Tahoma" >
                                 <ComboBoxItem Content="фото не інформативні(немає фото короба,артикул, палети,місце розрашування)"/>
                                 <ComboBoxItem Content="фото пошкодження відсутнє"/>
                                 <ComboBoxItem Content="відбір з пошкодженням"/>
@@ -88,7 +88,7 @@
                             <Label Content="-- Рiшення_FM --"/>
                             <ComboBox Width="180" FontFamily="Tahoma">
                                 <ComboBoxItem Content="Підтвердженно"/>
-                                <ComboBoxItem Content="Не пілтвердженно"/>
+                                <ComboBoxItem Content="Не підтвердженно"/>
                                 <ComboBoxItem Content="В процессі обробки"/>
                             </ComboBox>
                         </StackPanel>

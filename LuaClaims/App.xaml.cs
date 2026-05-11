@@ -161,6 +161,7 @@ namespace LuaClaims
                     services.AddTransient<SendingMailWindow>();
                     services.AddTransient<MailSignWindow>();
                     services.AddTransient<UserMailListWindow>();
+                    services.AddTransient<WindowArchiveFilter>();
 
                     // Регистрация ViewModel
                     services.AddTransient<MainViewModel>();
@@ -168,6 +169,9 @@ namespace LuaClaims
                     services.AddTransient<SendingMailVM>();
                     services.AddTransient<MailSignVM>();
                     services.AddTransient<UserMailListVM>();
+                    services.AddTransient<ArchiveFilterVM>();
+
+
                 })
                 .Build();
         }

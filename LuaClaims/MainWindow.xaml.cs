@@ -248,12 +248,6 @@ namespace LuaClaims
             }
         }
 
-        private void BtnSaveChanges_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
-
-
 
 
 
@@ -302,8 +296,16 @@ namespace LuaClaims
             }
         }
 
+        private void KeyDownEnter_click(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+                btnConfirmFilter_Click(sender, e);
+        }
+
+
         private void btnConfirmFilter_Click(object sender, RoutedEventArgs e)
         {
+
             if (this.DataContext is MainViewModel vm)
             {
                 // 1. Собираем выбранные типы рекламаций
@@ -323,7 +325,8 @@ namespace LuaClaims
                 // Валидация дат
                 if (start.HasValue && end.HasValue && start > end)
                 {
-                    MessageBox.Show("Початкова дата не може бути більшою за кінцеву.");
+                   // MessageBox.Show("Початкова дата не може бути більшою за кінцеву.");
+                    CustomMessageBox.ShowCentered("Початкова дата не може бути більшою за кінцеву!!!", "УВАГА⚠️");
                     return;
                 }
 
@@ -354,7 +357,7 @@ namespace LuaClaims
         //delete Rows Cells
         private void DataGrid_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key == System.Windows.Input.Key.Delete && this.DataContext is MainViewModel viewModel)
+            if (e.Key == Key.Delete && this.DataContext is MainViewModel viewModel)
             {
                 MainWindowHelper.DeleteCellsRows(sender, e, viewModel, (DataGrid)sender);
             }
@@ -369,49 +372,108 @@ namespace LuaClaims
 
 
         //вставка из контекстного меню
+        //private void ContextMenuComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    var comboBox = sender as ComboBox;
+        //    if (comboBox == null || comboBox.SelectedItem == null) return;
+        //    // Находим ContextMenu, в котором находится наш ComboBox
+        //    var contextMenu = UiHelper.FindAncestor<ContextMenu>(comboBox);
+        //    if (contextMenu == null) return;
+        //    // Получаем ячейку, для которой было вызвано меню (это PlacementTarget)
+        //    var cell = contextMenu.PlacementTarget as DataGridCell;
+        //    if (cell == null) return;
+        //    // Получаем объект данных (MyRowModel) для всей строки
+        //    var targetItem = cell.DataContext as OrderModel;
+        //    if (targetItem == null) return;
+        //    // --- ГЛАВНОЕ ИЗМЕНЕНИЕ ---
+        //    // Получаем информацию о колонке, по которой кликнули
+        //    var column = cell.Column as DataGridBoundColumn;
+        //    if (column == null || column.IsReadOnly) return; // Пропускаем нередактируемые колонки
+        //                                                     // Извлекаем имя свойства из Binding'а этой колонки
+        //    string propertyName = (column.Binding as Binding)?.Path.Path;
+        //    // --- КОНЕЦ ИЗМЕНЕНИЯ ---
+        //    if (string.IsNullOrEmpty(propertyName)) return;
+        //    var propInfo = targetItem.GetType().GetProperty(propertyName);
+        //    if (propInfo != null && propInfo.CanWrite)
+        //    {
+        //        // Получаем выбранное значение (в вашем случае это ComboBoxItem)
+        //        string? selectedValue = string.Empty;
+        //        if (comboBox.SelectedItem is ComboBoxItem selectedItem)
+        //        {
+        //            selectedValue = selectedItem.Content.ToString();
+        //        }
+        //        else // На случай, если ItemsSource - это просто список строк
+        //        {
+        //            selectedValue = comboBox.SelectedItem.ToString();
+        //        }
+
+        //        // Безопасно конвертируем и устанавливаем значение
+        //        object convertedValue = SafeConvertValue(selectedValue, propInfo.PropertyType);
+        //        propInfo.SetValue(targetItem, convertedValue);
+
+        //        contextMenu.IsOpen = false; // Закрываем меню после выбора
+        //    }
+
+        //}
+
+
+
         private void ContextMenuComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             var comboBox = sender as ComboBox;
+            // Если ничего не выбрано (например, при сбросе в -1), выходим
             if (comboBox == null || comboBox.SelectedItem == null) return;
-            // Находим ContextMenu, в котором находится наш ComboBox
+
             var contextMenu = UiHelper.FindAncestor<ContextMenu>(comboBox);
             if (contextMenu == null) return;
-            // Получаем ячейку, для которой было вызвано меню (это PlacementTarget)
+
             var cell = contextMenu.PlacementTarget as DataGridCell;
             if (cell == null) return;
-            // Получаем объект данных (MyRowModel) для всей строки
+
             var targetItem = cell.DataContext as OrderModel;
             if (targetItem == null) return;
-            // --- ГЛАВНОЕ ИЗМЕНЕНИЕ ---
-            // Получаем информацию о колонке, по которой кликнули
+
             var column = cell.Column as DataGridBoundColumn;
-            if (column == null || column.IsReadOnly) return; // Пропускаем нередактируемые колонки
-                                                             // Извлекаем имя свойства из Binding'а этой колонки
+            if (column == null || column.IsReadOnly) return;
+
             string propertyName = (column.Binding as Binding)?.Path.Path;
-            // --- КОНЕЦ ИЗМЕНЕНИЯ ---
             if (string.IsNullOrEmpty(propertyName)) return;
+
             var propInfo = targetItem.GetType().GetProperty(propertyName);
             if (propInfo != null && propInfo.CanWrite)
             {
-                // Получаем выбранное значение (в вашем случае это ComboBoxItem)
                 string? selectedValue = string.Empty;
                 if (comboBox.SelectedItem is ComboBoxItem selectedItem)
                 {
                     selectedValue = selectedItem.Content.ToString();
                 }
-                else // На случай, если ItemsSource - это просто список строк
+                else
                 {
                     selectedValue = comboBox.SelectedItem.ToString();
                 }
 
-                // Безопасно конвертируем и устанавливаем значение
+                // 1. Устанавливаем значение в модель данных
                 object convertedValue = SafeConvertValue(selectedValue, propInfo.PropertyType);
                 propInfo.SetValue(targetItem, convertedValue);
 
-                contextMenu.IsOpen = false; // Закрываем меню после выбора
-            }
+                // 2. ГЛАВНОЕ: Сбрасываем ComboBox в начальное состояние
+                // Используем Dispatcher, чтобы сброс произошел после завершения текущего события
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    comboBox.SelectedIndex = -1;
+                }));
 
+                // 3. Закрываем контекстное меню
+                contextMenu.IsOpen = false;
+            }
         }
+
+
+
+
+
+
+
 
         private object SafeConvertValue(string value, Type targetType)
         {
@@ -441,6 +503,7 @@ namespace LuaClaims
             {
                 viewModel.OrdersBQ.Clear();
                 MessageBox.Show("Очищено", "INFO", MessageBoxButton.OK, MessageBoxImage.Information);
+                CustomMessageBox.ShowCentered("Очищено", "УВАГА⚠️");
             }
         }
 
@@ -460,9 +523,10 @@ namespace LuaClaims
      
         private void Export_Click(object sender, RoutedEventArgs e)
         {
-            if (dataGrid.Items.Count == 0)
+            if (dataGrid.Items.Count <= 1)
             {
-                MessageBox.Show("Немає даних для експорту.");
+              //  MessageBox.Show("Немає даних для експорту.");
+                CustomMessageBox.ShowCentered("Немає даних для експорту.", "УВАГА⚠️");
                 return;
             }
 
@@ -489,7 +553,8 @@ namespace LuaClaims
                         MainWindowHelper.ExportDataGridToCsv(dataGrid, saveFileDialog.FileName);
                     }
 
-                    MessageBox.Show("Експорт завершено успішно!");
+                   // MessageBox.Show("Експорт завершено успішно!");
+                    CustomMessageBox.ShowCentered("Експорт завершено успішно!", "Успіх✔️");
                 }
                 catch (Exception ex)
                 {
@@ -505,6 +570,90 @@ namespace LuaClaims
 
         private void ExitApp_Click(object sender, RoutedEventArgs e) => this.Close();
 
-  
+        //private void MenuArchive_Click(object sender, RoutedEventArgs e)
+        //{
+        //    var _windowArchiveFilter = App.Host.Services.GetRequiredService<WindowArchiveFilter>();
+        //    var _archiveFilterVM = (ArchiveFilterVM)_windowArchiveFilter.DataContext;
+
+
+        //    if (_archiveFilterVM != null)
+        //    {
+        //        // Создаем именованный обработчик, чтобы можно было отписаться
+        //        Func<Task> handler2 = null;
+        //        handler2 = async () =>
+        //        {
+        //            if (this.DataContext is MainViewModel mainVm)
+        //            {
+        //                await mainVm.LoadTemplatesAsync();
+        //            }
+        //        };
+
+        //        _archiveFilterVM.ArchiveFilterVMChanged += handler2;
+        //        _windowArchiveFilter.Owner = this;
+        //        _windowArchiveFilter.ShowDialog();
+        //        _archiveFilterVM.ArchiveFilterVMChanged -= handler2;
+        //    }
+        //}
+
+
+        private void MenuArchive_Click(object sender, RoutedEventArgs e)
+        {
+            var _windowArchiveFilter = App.Host.Services.GetRequiredService<WindowArchiveFilter>();
+            var _archiveFilterVM = (ArchiveFilterVM)_windowArchiveFilter.DataContext;
+
+            if (_archiveFilterVM != null)
+            {
+                Func<Task> handler2 = null;
+                handler2 = async () =>
+                {
+                    if (this.DataContext is MainViewModel mainVm)
+                    {
+                        // ПЕРЕДАЧА ДАННЫХ:
+                        // Переключаемся в UI поток для безопасного обновления коллекции
+                        await Dispatcher.InvokeAsync(() =>
+                        {
+                            mainVm.OrdersMS.Clear();
+                            foreach (var item in _archiveFilterVM.OrdersMS)
+                            {
+                                mainVm.OrdersMS.Add(item);
+                            }
+
+                            // Обновляем локальный кэш для фильтрации в главном окне
+                            mainVm._allLoadedFilterOrders = mainVm.OrdersMS.ToList();
+                            mainVm._deletedOrders = new List<OrderModel>();
+                        });
+                    }
+                };
+
+                _archiveFilterVM.ArchiveFilterVMChanged += handler2;
+                _windowArchiveFilter.Owner = this;
+                _windowArchiveFilter.ShowDialog();
+
+                // После закрытия окна отписываемся, чтобы избежать утечек памяти
+                _archiveFilterVM.ArchiveFilterVMChanged -= handler2;
+            }
+        }
+
+        private void ScrollToTop_Click(object sender, RoutedEventArgs e)
+        {
+            if (dataGrid.Items.Count > 0)
+            {
+                // Прокручиваем к первому элементу
+                var firstItem = dataGrid.Items[0];
+                dataGrid.ScrollIntoView(firstItem);
+              //  dataGrid.SelectedItem = firstItem;
+            }
+        }
+
+        private void ScrollToBottom_Click(object sender, RoutedEventArgs e)
+        {
+            if (dataGrid.Items.Count > 0)
+            {
+                // Прокручиваем к последнему элементу
+                var lastItem = dataGrid.Items[dataGrid.Items.Count - 1];
+                dataGrid.ScrollIntoView(lastItem);
+             //   dataGrid.SelectedItem = lastItem;
+            }
+        }
     }
 }

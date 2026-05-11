@@ -57,7 +57,7 @@ namespace LuaClaims.Model
             }
         }
 
-        //Дата отримання рекламацiї
+        //Дата_отримання_рекламацiї
         private DateTime? _claimReceivedDate;
         public DateTime? ClaimReceivedDate
         {
@@ -68,12 +68,28 @@ namespace LuaClaims.Model
                 {
                     _claimReceivedDate = value;
                     State = OrderModelHelper.MarkAsModified(State);
+                    DecisionDeadlineLua = OrderModelHelper.AddWorkDays(_claimReceivedDate);
+                    UpdateClaimSubmissionTerm();
                     OnPropertyChanged();
                 }
             }
         }
 
+        private void UpdateClaimSubmissionTerm()
+        {
+            if (ClaimReceivedDate.HasValue && ClientReceivedOrderDateCalc.HasValue)
+            {
+                // Вычисляем разницу в днях (аналог Дата1 - Дата2 в Excel)
+                TimeSpan diff = ClaimReceivedDate.Value - ClientReceivedOrderDateCalc.Value;
+                ClaimSubmissionTermDays =  diff.Days.ToString();
 
+            }
+            else
+            {
+                // Аналог "" в Excel при ошибке или пустых данных
+                ClaimSubmissionTermDays = string.Empty;
+            }
+        }
         //Дата_отримання_замовлення_клiєнтом_розрахунок
         private DateTime? _clientReceivedOrderDateCalc;
         public DateTime? ClientReceivedOrderDateCalc
@@ -85,6 +101,7 @@ namespace LuaClaims.Model
                 {
                     _clientReceivedOrderDateCalc = value;
                     State = OrderModelHelper.MarkAsModified(State);
+                    UpdateClaimSubmissionTerm();
                     OnPropertyChanged();
                 }
             }
@@ -99,6 +116,9 @@ namespace LuaClaims.Model
             {
                 if (_decisionSentLuaDate != value)
                 {
+
+
+
                     _decisionSentLuaDate = value;
                     State = OrderModelHelper.MarkAsModified(State);
                     IsKpiDone = OrderModelHelper.UpdateKpiStatus(IsKpiDone, _decisionDeadlineLua, _decisionSentLuaDate);

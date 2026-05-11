@@ -84,7 +84,8 @@ namespace LuaClaims.ViewModel
             var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Images|*.png;*.jpg;*.jpeg" };
             if (dlg.ShowDialog() == true)
             {
-                SelectedSign.Image = File.ReadAllBytes(dlg.FileName).Select(b => (byte?)b).ToArray();    // img------>>> bytes
+               // SelectedSign.Image = File.ReadAllBytes(dlg.FileName).Select(b => (byte?)b).ToArray();    // img------>>> bytes
+                SelectedSign.Image = File.ReadAllBytes(dlg.FileName);
                 OnPropertyChanged(nameof(SelectedSignImageSource));
             }
         }

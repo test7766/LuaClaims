@@ -18,6 +18,8 @@ namespace LuaClaims.View
 
         private void selectedTOValue_Changed(object sender, SelectionChangedEventArgs e)
         {
+            
+
             if (ckhbTo.SelectedItem is UserMailList selectedGroup)
             {
                 AppendEmails(txtTo, selectedGroup.Userlist);
@@ -34,11 +36,13 @@ namespace LuaClaims.View
         private void AppendEmails(TextBox target, string newEmails)
         {
             if (string.IsNullOrWhiteSpace(newEmails)) return;
+            target.Text = newEmails;
 
-            if (string.IsNullOrWhiteSpace(target.Text))
-                target.Text = newEmails;
-            else
-                target.Text = target.Text.Trim().TrimEnd(';') + "; " + newEmails;
+            //if (string.IsNullOrWhiteSpace(target.Text))
+            //    target.Text = newEmails;
+            //else
+            //    target.Text = newEmails;
+               // target.Text = target.Text.Trim().TrimEnd(';') + "; " + newEmails;
         }
         private void BtnLoadDataGrid_Click(object sender, RoutedEventArgs e)
         {

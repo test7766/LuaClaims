@@ -1,0 +1,73 @@
+﻿<Window x:Class="LuaClaims.View.WindowArchiveFilter"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Фільтр архіву" Height="400" Width="500"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="#F5F5F7">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Налаштування фільтру" FontSize="22" FontWeight="SemiBold" Foreground="#333"/>
+            <TextBlock Text="Виберіть період та параметри для пошуку в архіві" Foreground="#666" Margin="0,5,0,0"/>
+            <Separator Margin="0,15,0,0" Background="#DDD"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" >
+
+            <GroupBox Header="Період" Padding="10" BorderBrush="#DDD">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Margin="5">
+                        <TextBlock Text="З:" Margin="0,0,0,5" FontWeight="Medium"/>
+                        <DatePicker x:Name="dpStart" SelectedDate="{Binding StartDate}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="5">
+                        <TextBlock Text="По:" Margin="0,0,0,5" FontWeight="Medium"/>
+                        <DatePicker x:Name="dpEnd" SelectedDate="{Binding EndDate}"/>
+                    </StackPanel>
+                </Grid>
+            </GroupBox>
+
+   
+
+            <StackPanel Orientation="Horizontal" Margin="0,10,0,0" VerticalAlignment="Center">
+                <TextBlock Text="Кількість записів:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <ComboBox Width="100" SelectedValue="{Binding RowCount}" 
+                        
+                          SelectedValuePath="Content">
+                    <ComboBoxItem Content="1"/>
+                    <ComboBoxItem Content="50"/>
+                    <ComboBoxItem Content="100" />
+                    <ComboBoxItem Content="500"/>
+                    <ComboBoxItem Content="1000"/>
+                    <ComboBoxItem Content="Всі" IsSelected="True"/>
+                </ComboBox>
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Закрити" Width="100" Height="35" Margin="0,0,10,0" 
+                    Background="Transparent" BorderBrush="#CCC" Click="BtnCancel_Click"/>
+            <Button Content="Застосувати" Width="120" Height="35" 
+                    Background="#007ACC" Foreground="White" FontWeight="Bold"
+                    Command="{Binding ApplyFilterCommand}" Click="BtnApply_Click">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="4"/>
+                    </Style>
+                </Button.Resources>
+            </Button>
+        </StackPanel>
+    </Grid>
+</Window>
